@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>스레드 위클리</title>
+  <style>
+    :root {
+      --red: #e30613;
+      --ink: #111;
+      --paper: #fff;
+      --soft: #f2f2f2;
+      --muted: #686868;
+      --line: #c8c8c8;
+      --font: "Helvetica Neue", "Akzidenz-Grotesk", Inter, Arial, "Apple SD Gothic Neo", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    }
+    :root[data-theme="light"] { --ink:#111; --paper:#fff; --soft:#f2f2f2; --muted:#686868; --line:#c8c8c8; }
+    :root[data-theme="dark"] { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    button { font:inherit; }
+    h1,h2,h3,p,figure,blockquote,ol,ul { margin:0; }
+    ol,ul { padding:0; }
+    .page { width:min(100% - 40px, 1280px); margin:0 auto; padding:28px 0 64px; }
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; }
+    .kicker { color:var(--red); font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .rule { border-top:1px solid var(--ink); }
+
+    .mast { border-top:8px solid var(--red); padding-top:18px; }
+    .brand { grid-column:1 / span 5; font-size:clamp(1.1rem,2vw,1.65rem); font-weight:900; letter-spacing:-.04em; line-height:1; }
+    .issue { grid-column:9 / -1; text-align:right; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { margin-top:72px; align-items:end; }
+    .hero-date { grid-column:1 / span 8; font-size:clamp(2.4rem,7vw,6.4rem); font-weight:900; letter-spacing:-.06em; line-height:.9; word-break:keep-all; }
+    .hero-note { grid-column:10 / -1; padding-top:12px; border-top:1px solid var(--ink); font-size:.82rem; font-weight:700; }
+    .hero-note span { display:block; margin-top:8px; color:var(--muted); font-weight:500; }
+
+    .metrics { margin-top:64px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
+    .metric { grid-column:span 3; min-height:145px; padding:16px 12px 18px 0; border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:space-between; }
+    .metric:last-child { border-right:0; }
+    .metric strong { font-size:clamp(2.2rem,4.6vw,4.6rem); font-weight:900; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums; }
+    .metric span { max-width:10rem; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .metric em { color:var(--red); font-style:normal; }
+
+    .jump { margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 20px; }
+    .jump a { text-decoration:none; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .jump a::before { content:"↘ "; color:var(--red); }
+
+    .theme-switch { margin-top:16px; display:flex; gap:6px; }
+    .theme-switch button { border:1px solid var(--line); background:transparent; color:var(--muted); padding:5px 11px; font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; cursor:pointer; }
+    .theme-switch button.on { border-color:var(--red); color:var(--red); }
+
+    .section { margin-top:120px; }
+    .section-head { align-items:end; padding-bottom:14px; border-bottom:3px solid var(--ink); }
+    .section-index { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; }
+    .section-title { grid-column:2 / span 7; font-size:clamp(1.6rem,3vw,3.1rem); font-weight:900; letter-spacing:-.05em; line-height:1.05; }
+    .section-meta { grid-column:10 / -1; text-align:right; color:var(--muted); font-size:.76rem; font-weight:700; line-height:1.4; }
+
+    /* v2: 멤버 기사는 짧은 레퍼런스 줄(후크 한 줄 + 링크)로만 표시 — 본문 덤프 없음 */
+    .refs { margin-top:10px; }
+    .refs-head { font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--line); }
+    .ref-row { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .ref-row:last-child { border-bottom:0; }
+    .ref-row .no { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .ref-row .ref-body { grid-column:2 / span 9; min-width:0; }
+    .ref-row .ref-title { font-weight:700; letter-spacing:-.01em; }
+    .ref-row .ref-hook { color:var(--muted); margin-top:2px; }
+    .ref-row .ref-links { margin-top:4px; font-size:.76rem; font-weight:700; }
+    .ref-row .ref-links a { color:var(--red); text-decoration:none; border-bottom:1px solid var(--red); margin-right:14px; }
+
+    .research { margin-top:26px; padding:24px 0 10px; background:var(--soft); }
+    .research-inner { padding:24px 28px; }
+    .research-head { font-size:.82rem; font-weight:900; letter-spacing:.04em; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .research-head .dot { color:var(--red); }
+    .research-narrative { font-size:1.02rem; line-height:1.85; color:var(--ink); max-width:72ch; margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .links { list-style:none; }
+    .links li { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; padding:13px 0; border-bottom:1px solid var(--line); }
+    .links li:last-child { border-bottom: 0; }
+    .links li > .t { grid-column:1 / span 2; color:var(--red); font-size:.68rem; font-weight:900; letter-spacing:.04em; }
+    .links a.rlink { grid-column:3 / span 7; min-width:0; display:flex; flex-direction:column; text-decoration:none; }
+    .links a.rlink b { font-size:.92rem; line-height:1.35; }
+    .links a.rlink span { margin-top:3px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .links li > small.rdate { grid-column:11 / -1; color:var(--muted); font-size:.72rem; text-align:right; }
+    .research-empty { padding:16px 0; color:var(--muted); font-size:.85rem; }
+    .research-note { margin-top:16px; padding:12px 14px; background:#fff; border-left:3px solid var(--red); color:var(--muted); font-size:.78rem; line-height:1.6; }
+    .links a.rlink .src-tag { order:-1; align-self:flex-start; margin-bottom:5px; display:inline-block; font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; }
+    .links a.rlink .src-tag-web { color:var(--muted); }
+    .links a.rlink .src-tag-newshada { color:var(--red); border-color:var(--red); }
+    .links a.rlink .src-tag-hackernews { color:#ff6600; border-color:#ff6600; }
+    .links a.rlink .src-tag-korean_economic_news { color:#0a5c36; border-color:#0a5c36; }
+
+    .foot { margin-top:70px; padding-top:12px; border-top:1px solid var(--ink); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+
+    @media (max-width: 760px) {
+      .page { width:min(100% - 28px, 680px); padding-top:18px; }
+      .grid { column-gap:10px; }
+      .brand { grid-column:1 / span 7; }
+      .issue { grid-column:9 / -1; }
+      .hero { margin-top:50px; }
+      .hero-date { grid-column:1 / -1; font-size:clamp(2.6rem,13vw,4.4rem); line-height:.95; }
+      .hero-note { grid-column:7 / -1; margin-top:34px; }
+      .metrics { margin-top:42px; }
+      .metric { grid-column:span 6; min-height:112px; padding:13px 8px 13px 0; border-bottom:1px solid var(--line); }
+      .metric:nth-child(even) { border-right:0; padding-left:10px; }
+      .metric strong { font-size:2.3rem; }
+      .jump { gap:8px 14px; }
+      .section { margin-top:78px; }
+      .section-index { grid-column:1 / span 2; }
+      .section-title { grid-column:3 / -1; font-size:1.9rem; }
+      .section-meta { grid-column:3 / -1; margin-top:14px; justify-self:start; text-align:left; }
+      .ref-row { grid-template-columns:28px 1fr; gap:4px 12px; }
+      .ref-row .no,.ref-row .ref-body { grid-column:auto; }
+      .links li { grid-template-columns:72px 1fr; gap:8px 12px; }
+      .links li > .t,.links a.rlink,.links li > small.rdate { grid-column:auto; }
+      .links a.rlink { grid-column:2; }
+      .links li > small.rdate { grid-column:2; text-align:left; }
+      .research-narrative { max-width:none; }
+      .research-inner { padding:18px 14px; }
+      .foot { flex-direction:column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="mast">
+    <div class="grid"><div class="brand">스레드<br>위클리</div><div class="issue">Scrap &amp; Research Digest<br>Threads Weekly</div></div>
+    <div class="grid hero"><h1 class="hero-date">2026.11.29</h1><p class="hero-note">Sample Issue v2<span>큐레이션·에디토리얼 리서치</span></p></div>
+  </header>
+
+  <section class="grid metrics" aria-label="이번 호 통계">
+    <div class="metric"><strong>3</strong><span>다룬 토픽 수</span></div>
+    <div class="metric"><strong>19</strong><span>리서치 소스 수</span></div>
+    <div class="metric"><strong>58</strong><span>기간<em>(일)</em></span></div>
+    <div class="metric"><strong>10</strong><span>참고 원문<em>(각주)</em></span></div>
+  </section>
+  <nav class="jump" aria-label="바로가기"><a href="#topic-trader-notes">단타 10년이 남긴 건 규</a><a href="#topic-screen-words">AI에게 화면을 시키는 세</a><a href="#topic-what-we-hand-down">아이에게 남기는 세 가지:</a></nav>
+  <div class="theme-switch" role="group" aria-label="테마 선택">
+    <button type="button" data-theme-choice="system">시스템</button>
+    <button type="button" data-theme-choice="light">라이트</button>
+    <button type="button" data-theme-choice="dark">다크</button>
+  </div>
+
+  <section id="topic-trader-notes" class="section">
+    <div class="grid section-head"><span class="section-index">01</span><h2 class="section-title">단타 10년이 남긴 건 규칙뿐</h2><p class="section-meta">11월 26일 하루에 단타 글 세 편이 올라왔다. 셋 다 실적 인증이 없다. 하나는 마지막 파트가 텔레그램 안내문이고, 하나는 사례가 가상이라고 스스로 밝히고, 하나는 팔로워가 91명이다. 그런데도 읽을 값이 있다. 수익률이 아니라 주문을 누르기 전에 던지는 질문이 구체적이기 때문이다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">단타 글은 늘 수익률로 시작한다. 이번 주 세 편도 그랬다. 다만 검증 가능한 숫자는 글 밖에 더 많았다. 대만 증권거래소 1992~2006년 전수 데이터를 쓴 연구는 해마다 약 45만 명이 단타를 했고, 수수료를 빼고 꾸준히 플러스 수익을 낸 사람은 1%가 안 된다고 적었다. 상위 500명은 하루 61.3bp를 벌었지만, 전년에 손실을 낸 수만 명은 하루 -11.5bp를 냈다. 브라질 연구는 더 최근이다. 2013~2015년 미니이보베스파 선물을 처음 거래한 1만9,646명 중 300일 넘게 남은 사람은 1,551명(7.9%)이었고, 그중 97%가 손실을 봤다. 최저임금보다 많이 번 사람은 1.1%다. 한국에서도 방향은 같다. 금감원 자료로 단일종목 레버리지 개인 손실이 두 달 반 만에 6조3,130억 원으로 집계됐고, 40·50대가 62%를 차지했다. 그래서 이번 호는 &#x27;얼마 벌었나&#x27; 대신 &#x27;주문 전에 무슨 질문을 던지나&#x27;를 읽는 쪽을 택했다. 손실 상한을 먼저 계산하는 습관, 09시 30분까지 관찰만 하기, 평균 수익률과 실제 잔고를 구분하기. 세 번째는 산수다. +50% 뒤 -50%면 평균은 0%지만 잔고는 25% 줄어든다. 변동성 15%면 매년 1.1%p를 조용히 낸다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=31500" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>+50% 다음 −50%는 본전이 아니다, 자산의 1/4이 사라진다</b><span>산술평균 0%여도 잔고는 100 → 150 → 75로 25% 줄어든다. 기하평균 ≈ 산술평균 − 분산/2, 연 변동성 15%면 매년 약 1.1%p를 변동성 끌림으로 낸다.</span></a><small class="rdate">2026-07-17</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=31562" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>AI에게 투자 결정을 맡기면 안 되는 이유</b><span>투자 결정은 현재 정보만의 함수가 아니라는 지적. AI의 몫은 재료 수집·계산·쏠림 진단이고, 방아쇠는 사람이 당겨야 한다는 human-in-the-loop 정리.</span></a><small class="rdate">2026-07-19</small></li><li><span class="t">R03</span><a class="rlink" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Day Trading for a Living?</b><span>브라질 2013~2015년 미니이보베스파 선물 첫 거래자 1만9,646명 추적. 300일 넘게 남은 1,551명(7.9%) 중 97%가 손실, 최저임금 이상 번 사람은 1.1%. Hacker News 2019-09-11 제출 543포인트.</span></a><small class="rdate">2019-09-11</small></li><li><span class="t">R04</span><a class="rlink" href="https://faculty.haas.berkeley.edu/odean/papers/day%20traders/The%20Cross-Section%20of%20Speculator%20Skill.pdf" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>The Cross-Section of Speculator Skill: Evidence from Day Trading (Barber·Lee·Liu·Odean)</b><span>대만 1992~2006 전수 데이터. 연 45만 명 단타 중 수수료 차감 후 꾸준히 초과수익을 낸 사람은 1% 미만(약 4,000명). 상위 500명은 일 61.3bp(순 37.9bp), 하위권은 -11.5bp(순 -28.9bp).</span></a><small class="rdate">2014-01-01</small></li><li><span class="t">R05</span><a class="rlink" href="https://hankookilbo.com/news/article/A2026102114380003521" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>단일종목 레버리지, 개인투자자 6.3조 손실… 이 중 4050 손실이 62%</b><span>금감원이 정무위에 제출한 자료. 5월 27일~8월 14일 개인 54만6,000계좌 손실 6조3,130억 원. 40·50대 비중 62%, 70대 계좌당 평균 손실 약 3,000만 원.</span></a><small class="rdate">2026-10-21</small></li><li><span class="t">R06</span><a class="rlink" href="https://mobile.newsis.com/view/NISX20261103_0003852011" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>&quot;데이트레이딩 상위 1%만 수익, 사고팔다 망한다&quot;…변호사가 짚은 개미의 실패 원인</b><span>잦은 매매와 과도한 레버리지가 수익률을 갉아먹는다는 정리. &#x27;이웃집 백만장자&#x27; 조사에서 백만장자의 40% 이상이 1년간 매매를 하지 않았다는 인용 포함.</span></a><small class="rdate">2026-11-04</small></li></ul><p class="research-note">ℹ️ Hacker News는 2019년 제출된 브라질 단타 연구가 사실상 유일한 직접 소스였다. 이번 주 새 HN 스레드는 없음을 확인했다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (4)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">MACD 히스토그램 전환 + 볼린저밴드 확장 스윙 매매법 (작성자 주장 · 미검증)</div><div class="ref-hook">7년 스윙, 원금 610만 원에서 계좌 2억 350만 원. 팔로워 91명, 실적 인증 없음, 10개 파트 마지막에 텔레그램 ID un336과 암호 35가 붙는다.</div><div class="ref-links"><a href="https://www.threads.com/@nayipriyansh/post/DgKSqMKobYw" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-26%20MACD%20%ED%9E%88%EC%8A%A4%ED%86%A0%EA%B7%B8%EB%9E%A8%20%EC%A0%84%ED%99%98%20%EB%A7%A4%EB%A7%A4%EB%B2%95%20%EC%A3%BC%EC%9E%A5%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">단타 인지 전환 3가지 — &quot;기술이 아니라 머리&quot; (50세·전업 10년 회고)</div><div class="ref-hook">쉰 살, 전업 10년. 제자가 망하는 건 기술이 아니라 머리라고 말한다. 진입 전 &#x27;이 주문 최악이면 얼마 잃나&#x27;를 먼저 계산하라는 것이 첫 번째 전환이다.</div><div class="ref-links"><a href="https://www.threads.com/@mimmanelhobb/post/DgJ6Pegkk8I" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-26%20%EB%8B%A8%ED%83%80%20%EC%9D%B8%EC%A7%80%20%EC%A0%84%ED%99%98%203%EA%B0%80%EC%A7%80%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">03</span><div class="ref-body"><div class="ref-title">데이트레이딩, 하루 두 시간대만 진입하는 원칙</div><div class="ref-hook">09:00~09:30은 관찰만, 11:30~13:00은 진입 금지, 12:30 전 오전 포지션 정리. 사례 두 개는 작성자가 &#x27;한국 시장에 맞게 각색했다&#x27;고 밝힌 가상 사례다.</div><div class="ref-links"><a href="https://www.threads.com/@lathifa_03/post/DgKlLS8E6jD" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-26%20%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%94%A9%20%EB%91%90%20%EC%8B%9C%EA%B0%84%EB%8C%80%20%EC%9B%90%EC%B9%99%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">04</span><div class="ref-body"><div class="ref-title">일목균형표 쉽게 풀이: 30년 걸려 만든 지표 (@bullstory1)</div><div class="ref-hook">선 다섯 개 중 전환선·기준선과 구름만 보면 된다는 입문 해설. KOSPI 종가 5,683.80 기준 차트에서 머리 위 구름은 5,944~6,238이었다.</div><div class="ref-links"><a href="https://www.threads.com/@bullstory1/post/DfWfGd7mCzD" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-05%20%EC%9D%BC%EB%AA%A9%EA%B7%A0%ED%98%95%ED%91%9C%20%EC%89%BD%EA%B2%8C%20%ED%92%80%EC%9D%B4%20%28bullstory1%29%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-screen-words" class="section">
+    <div class="grid section-head"><span class="section-index">02</span><h2 class="section-title">AI에게 화면을 시키는 세 가지 어휘</h2><p class="section-meta">설명이 길어지는 이유는 대개 이름을 모르기 때문이다. 이번 주 스크랩에는 그 병을 세 층에서 고치는 자료가 모였다. 차트 30종의 이름, 이펙트를 프롬프트 한 장으로 파는 사이트, 그리고 클릭과 포커스 같은 동작을 SDK로 뽑아낸 사례다. 층은 다르지만 목표는 같다. 말을 줄이는 것.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">Vercel Labs가 11월 12일 UI SDK를 공개했다. 완성 컴포넌트가 아니라 동작 조각 50여 개를 주는 헤드리스 라이브러리다. Select 하나를 createPopup·createSelection·createTypeahead 셋으로 쪼개 보여주는 도해가 핵심을 잘 말한다. 스타일은 각자 입히고, 클릭·키보드·포커스·ARIA만 가져다 쓴다. GeekNews는 11월 22일 이 소식을 &#x27;AI 에이전트가 UI의 기본 동작을 조합해 컴포넌트를 만드는 라이브러리&#x27;로 정리했다. 같은 주 한국에서는 방향이 반대인 소식이 나왔다. ZDNet은 러버블·이머전트·베이스44 세 플랫폼으로 만든 홈페이지가 지난해 12월 5,309개에서 올해 9월 1만3,939개로 2.6배 늘었다고 보도했고, 마인드로직은 자사 플랫폼에 바이브 코딩을 붙인 뒤 고등학교에서 일주일 만에 약 1,000개 앱이 만들어졌다고 밝혔다. 만드는 사람은 늘었는데, 그 화면이 키보드로 쓸 수 있는지는 별개 문제다. 그래서 이번 호는 세 층을 나눠 읽었다. 무엇을 그릴지 부르는 이름(차트 30종), 어떻게 생겼으면 하는지 알려주는 프롬프트, 그리고 어떻게 동작해야 하는지를 맡기는 SDK. dbt Labs의 dbt Charts도 같은 흐름이다. 대시보드를 YAML 한 파일로 정의하고, 막대가 너무 좁거나 표가 화면을 넘치면 경고를 돌려준다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=37600" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>UI SDK - AI 에이전트가 UI의 기본 동작을 조합해 컴포넌트를 만드는 라이브러리</b><span>동작 50개 이상, React·Vue·Svelte·Solid·Web Components 지원, 헤드리스. 같은 동작 정의를 5개 런타임에서 렌더하고 접근성 검사 도구를 함께 제공한다.</span></a><small class="rdate">2026-11-22</small></li><li><span class="t">R02</span><a class="rlink" href="https://ui-sdk.dev/" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>UI SDK: A library for agents to build the next generation of UIs</b><span>2026-11-12 Hacker News 제출, 9포인트. 에이전트가 화면을 읽고 직접 조작하는 createAgent 브리지와 WebMCP 등록을 함께 내놓았다.</span></a><small class="rdate">2026-11-12</small></li><li><span class="t">R03</span><a class="rlink" href="https://dbtcharts.com/blog/charts-built-for-chat/" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Charts built for Chat</b><span>2026-09-14 Hacker News 308포인트. 대화로 차트를 만들되 결과를 YAML로 남겨 검토·수정 가능하게 한 접근.</span></a><small class="rdate">2026-09-14</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.hada.io/topic?id=33723" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>dbt Charts - AI와 대화로 만들고 Git으로 관리하는 대시보드</b><span>차트·필터·조회를 YAML 한 파일로 정의. 설정 옵션 1,100개 이상, 차트 유형 16종. 막대 폭이 좁거나 표가 640px를 넘치면 경고와 수정 방법을 함께 돌려준다.</span></a><small class="rdate">2026-09-15</small></li><li><span class="t">R05</span><a class="rlink" href="https://zdnet.co.kr/view?no=20261122122614" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>코딩 몰라도 앱 만든다…국내 IT업계, 바이브코딩 시장 공략 잰걸음</b><span>러버블·이머전트·베이스44로 제작된 홈페이지가 2025년 12월 5,309개에서 2026년 9월 1만3,939개로 2.6배. 러버블 누적 프로젝트 6,000만 개, 월 방문 9억 회.</span></a><small class="rdate">2026-11-22</small></li><li><span class="t">R06</span><a class="rlink" href="https://news.mtn.co.kr/article/2026112009252425526" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>마인드로직, 멀티 AI 플랫폼 &#x27;베이즈&#x27;에 바이브 코딩 도입</b><span>자연어로 앱을 만들고 배포하는 기능을 추가. 도입한 전국 고등학교에서 신규 기능 제공 후 일주일 동안 약 1,000개 앱이 만들어졌다고 밝혔다.</span></a><small class="rdate">2026-11-20</small></li><li><span class="t">R07</span><a class="rlink" href="https://ui-sdk.dev/docs/core/changelog/introducing-ui-sdk" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>Introducing UI SDK</b><span>공식 발표문(2026-11-12). createRovingFocus·createTypeahead·createPopup 예시와 &#x27;에이전트가 만들고 에이전트가 쓴다&#x27;는 설계 의도를 직접 설명한다.</span></a><small class="rdate">2026-11-12</small></li></ul><p class="research-note">ℹ️ GeekNews는 UI SDK(11-22)와 dbt Charts(09-15) 두 건을 확인했다. 차트 용어 카드뉴스 자체를 다룬 GeekNews 항목은 없었다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (3)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">30가지 그래프·차트 용어 &amp; AI 프롬프트</div><div class="ref-hook">조회 2만5천, 좋아요 300. 스파크라인부터 생키 다이어그램까지 30종의 이름과 바로 붙여 쓸 요청 프롬프트. 카드 이미지 5장에 6종씩 담겼다.</div><div class="ref-links"><a href="https://www.threads.com/@hoodi_ux/post/DgKRZGfGMVc" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-26%2030%EA%B0%80%EC%A7%80%20%EA%B7%B8%EB%9E%98%ED%94%84%C2%B7%EC%B0%A8%ED%8A%B8%20%EC%9A%A9%EC%96%B4%EC%99%80%20AI%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">Libraries.dev — UI 이펙트 라이브러리 + 에이전트용 프롬프트</div><div class="ref-hook">이펙트를 프롬프트 한 장으로 배포한다. 복사해 Claude Code·Cursor·Codex에 붙이면 설치 명령과 props까지 따라온다. MIT, GitHub 스타 4,974. 사이트의 &#x27;230만 설치&#x27;와 npm 주간 합계 307만은 기준이 다르다.</div><div class="ref-links"><a href="https://www.threads.com/@native_jeong/post/DgCIjl9I04K" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-22%20Libraries.dev%20UI%20%EC%9D%B4%ED%8E%99%ED%8A%B8%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">03</span><div class="ref-body"><div class="ref-title">Vercel × shadcn &quot;UI SDK&quot; — AI 에이전트가 화면을 직접 만드는 시대</div><div class="ref-hook">추상화를 스타일이 아니라 동작에 두겠다는 선언. 마크업은 각자 가져가고 클릭·키보드·포커스·ARIA만 SDK가 맡는다. Public Beta, React 19 이상.</div><div class="ref-links"><a href="https://www.threads.com/@choi.openai/post/DfrUCITiROV" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-13%20Vercel%20shadcn%20UI%20SDK%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-what-we-hand-down" class="section">
+    <div class="grid section-head"><span class="section-index">03</span><h2 class="section-title">아이에게 남기는 세 가지: 말투, 기억, 배당</h2><p class="section-meta">같은 주에 세 편이 나란히 올라왔다. 초1부터 1년 넘게 같은 말을 반복한 엄마, 부모님께 인생을 한 번 물어보라는 한 문장, 그리고 용돈 대신 월 3% 배당을 주는 아빠. 남기는 방식은 말과 질문과 이자율로 각각 달랐다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">세 편이 같은 주에 올라왔지만 남기는 방식은 서로 달랐다. 한 엄마는 말을 남겼다. 반 친구는 1년짜리 사람들이고, 셋이 모이는 자리는 소외가 기본값이며, 부탁은 되지만 명령은 안 된다는 다섯 문장을 초1부터 반복했다고 한다. 1년 넘게 걸렸다는 대목이 이 글의 값이다. 다른 한 사람은 질문을 남기라고 했다. 본문은 한 문장뿐이고 질문 목록조차 없다. 댓글에는 &#x27;미안 너무 늦어버렸어&#x27;가 달렸고, 작성자는 모든 부모는 자식 편이라고 답했다. 세 번째는 이자율을 남겼다. 용돈 대신 맡긴 돈에 매달 3%를 주는 방식이었고, 딸은 다시 맡겼고 아들은 원금까지 빼서 &#x27;파산&#x27;했다. 같은 규칙이 한 아이에게는 저축이, 다른 아이에게는 실패 경험이 됐다. 바깥 자료도 방향이 비슷하다. GeekNews에 올라온 교육 글은 AI 시대에 무엇을 가르칠지보다 가르치는 방식을 먼저 보라고 말하고, 부모가 죽은 뒤 발견된 편지 이야기는 묻지 않으면 영영 모르는 삶이 있다는 걸 보여준다. 한국에서는 경기 지역 교육청이 11월 20일 &#x27;돈 공부는 학교보다 가정에서 먼저&#x27;를 주제로 학부모 교육을 열었다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=35730" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>아들에게 무엇을 가르쳐야 할까?</b><span>첫아이를 앞둔 프로그래머의 고민. AI가 프로그래밍의 경제적 가치를 흔들자 교육의 목적을 다시 묻는다. 학교가 살아남은 이유와 &#x27;가르치는 방식&#x27;의 중요성.</span></a><small class="rdate">2026-10-21</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=24564" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>아버지가 돌아가신 후, 우리는 그의 연애편지를 발견했다</b><span>부모가 평생 가족에게 숨긴 삶이 유품에서 드러난 기록. 40년간 감춘 정체성과 마지막 3년의 행복. 묻지 않으면 알 수 없었던 이야기.</span></a><small class="rdate">2025-11-24</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.ycombinator.com/item?id=28771660" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Ask HN: How to teach young kids about money?</b><span>어린아이에게 돈을 어떻게 가르칠지 묻는 스레드, 37포인트. 용돈과 저축을 실제 경험으로 붙이는 방식에 대한 논의. 이번 주 새 HN 글은 없었다.</span></a><small class="rdate">2021-10-06</small></li><li><span class="t">R04</span><a class="rlink" href="https://kyeonggi.com/article/20261120580207" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>“돈 공부, 학교보다 가정에서 먼저”…구리남양주교육지원청 학부모교육 개최</b><span>11월 20일 와부고등학교에서 열린 학부모 교육. 청소년의 실제 용돈 사용·저축 실태를 진단하고 가정 내 일상 실천을 강조했다.</span></a><small class="rdate">2026-11-20</small></li><li><span class="t">R05</span><a class="rlink" href="https://newsis.com/view/NISX20261126_0003884028" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>유진이엔티, 부모·자녀 함께 배우는 경제교육 &#x27;머니인더스쿨&#x27; 인기</b><span>모의 투자와 용돈 관리를 결합한 가족 경제교육 프로그램. 1·2회차를 마치고 12월 19일 마지막 강연을 남겨두고 있다.</span></a><small class="rdate">2026-11-26</small></li><li><span class="t">R06</span><a class="rlink" href="https://fnnews.com/news/202602230855399005" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>“시간이 가장 큰 자산” 아이 용돈 50만원 5천만원 만드는 법 [PB의 머니 레시피]</b><span>자녀 세뱃돈 설계 제안. 성장·배당·안전 3축으로 40%는 장기 성장, 고배당주 30%, 금 ETF 15%를 제시하는 금융사 관점의 구성.</span></a><small class="rdate">2026-02-23</small></li></ul><p class="research-note">ℹ️ Hacker News는 이번 주에 &#x27;부모에게 남기기&#x27;에 맞는 새 스레드가 없어 2021년 Ask HN으로 대체했다. GeekNews는 교육(10-21)과 가족 기록(2025-11-24) 두 건을 붙였다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (3)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">여자 아이들 관계에서 내 아이에게 해줬던 말들</div><div class="ref-hook">조회 19만. 반 친구는 1년짜리, 함부로 대하면 친구 아님, 홀수 조심, 맞는 친구는 서른 넘어서도 온다, 부탁은 되고 명령은 안 된다.</div><div class="ref-links"><a href="https://www.threads.com/@mummu.jh/post/DgEsh9-E3JF" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-24%20%EC%97%AC%EC%9E%90%20%EC%95%84%EC%9D%B4%20%EA%B4%80%EA%B3%84%EC%97%90%EC%84%9C%20%EC%95%84%EC%9D%B4%EC%97%90%EA%B2%8C%20%ED%95%B4%EC%A4%AC%EB%8D%98%20%EB%A7%90%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">아버지 또는 어머니께 살아계실 때 꼭 한번 물어보자 — @jbkim7606</div><div class="ref-hook">한 문장이 전부다. 질문 목록도 이미지도 없다. 댓글에 &#x27;미안 너무 늦어버렸어&#x27;가 달렸고, 작성자는 모든 부모는 자식 편이라고 토닥이는 답글을 남겼다.</div><div class="ref-links"><a href="https://www.threads.com/@jbkim7606/post/DgC69xhoGRv" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-22%20%EB%B6%80%EB%AA%A8%EB%8B%98%EA%BB%98%20%EC%82%B4%EC%95%84%EA%B3%84%EC%8B%A4%20%EB%95%8C%20%EA%BC%AD%20%EB%AC%BC%EC%96%B4%EB%B3%B4%EC%9E%90%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">03</span><div class="ref-body"><div class="ref-title">용돈 대신 배당 — 자녀에게 3% 월배당을 주는 아빠</div><div class="ref-hook">용돈 대신 맡긴 돈에 월 3%. 딸은 쓸 돈만 빼고 재예치, 아들은 원금까지 인출해 파산. 경기에 따라 배당률을 조정하는 것도 교육이라고 말한다.</div><div class="ref-links"><a href="https://www.threads.com/@yoondre77/post/DgIGUtWEycE" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-26%20%EC%9A%A9%EB%8F%88%20%EB%8C%80%EC%8B%A0%20%EB%B0%B0%EB%8B%B9%20-%20%EC%9E%90%EB%85%80%20%EA%B8%88%EC%9C%B5%EA%B5%90%EC%9C%A1%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+
+  <footer class="foot"><span>2026-11-29</span><span>Automatically generated · Threads Weekly (Sample Issue)</span></footer>
+</div>
+<script>
+(function () {
+  var KEY = 'threads-weekly-theme';
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.theme-switch button');
+  function apply(mode) {
+    if (mode === 'light' || mode === 'dark') { root.setAttribute('data-theme', mode); }
+    else { root.removeAttribute('data-theme'); mode = 'system'; }
+    buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.themeChoice === mode); });
+  }
+  var saved = localStorage.getItem(KEY) || 'system';
+  apply(saved);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.dataset.themeChoice;
+      localStorage.setItem(KEY, mode);
+      apply(mode);
+    });
+  });
+})();
+</script>
+</body>
+</html>
