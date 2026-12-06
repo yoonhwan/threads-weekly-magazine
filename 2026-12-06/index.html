@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>스레드 위클리</title>
+  <style>
+    :root {
+      --red: #e30613;
+      --ink: #111;
+      --paper: #fff;
+      --soft: #f2f2f2;
+      --muted: #686868;
+      --line: #c8c8c8;
+      --font: "Helvetica Neue", "Akzidenz-Grotesk", Inter, Arial, "Apple SD Gothic Neo", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    }
+    :root[data-theme="light"] { --ink:#111; --paper:#fff; --soft:#f2f2f2; --muted:#686868; --line:#c8c8c8; }
+    :root[data-theme="dark"] { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    button { font:inherit; }
+    h1,h2,h3,p,figure,blockquote,ol,ul { margin:0; }
+    ol,ul { padding:0; }
+    .page { width:min(100% - 40px, 1280px); margin:0 auto; padding:28px 0 64px; }
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; }
+    .kicker { color:var(--red); font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .rule { border-top:1px solid var(--ink); }
+
+    .mast { border-top:8px solid var(--red); padding-top:18px; }
+    .brand { grid-column:1 / span 5; font-size:clamp(1.1rem,2vw,1.65rem); font-weight:900; letter-spacing:-.04em; line-height:1; }
+    .issue { grid-column:9 / -1; text-align:right; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { margin-top:72px; align-items:end; }
+    .hero-date { grid-column:1 / span 8; font-size:clamp(2.4rem,7vw,6.4rem); font-weight:900; letter-spacing:-.06em; line-height:.9; word-break:keep-all; }
+    .hero-note { grid-column:10 / -1; padding-top:12px; border-top:1px solid var(--ink); font-size:.82rem; font-weight:700; }
+    .hero-note span { display:block; margin-top:8px; color:var(--muted); font-weight:500; }
+
+    .metrics { margin-top:64px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
+    .metric { grid-column:span 3; min-height:145px; padding:16px 12px 18px 0; border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:space-between; }
+    .metric:last-child { border-right:0; }
+    .metric strong { font-size:clamp(2.2rem,4.6vw,4.6rem); font-weight:900; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums; }
+    .metric span { max-width:10rem; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .metric em { color:var(--red); font-style:normal; }
+
+    .jump { margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 20px; }
+    .jump a { text-decoration:none; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .jump a::before { content:"↘ "; color:var(--red); }
+
+    .theme-switch { margin-top:16px; display:flex; gap:6px; }
+    .theme-switch button { border:1px solid var(--line); background:transparent; color:var(--muted); padding:5px 11px; font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; cursor:pointer; }
+    .theme-switch button.on { border-color:var(--red); color:var(--red); }
+
+    .section { margin-top:120px; }
+    .section-head { align-items:end; padding-bottom:14px; border-bottom:3px solid var(--ink); }
+    .section-index { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; }
+    .section-title { grid-column:2 / span 7; font-size:clamp(1.6rem,3vw,3.1rem); font-weight:900; letter-spacing:-.05em; line-height:1.05; }
+    .section-meta { grid-column:10 / -1; text-align:right; color:var(--muted); font-size:.76rem; font-weight:700; line-height:1.4; }
+
+    /* v2: 멤버 기사는 짧은 레퍼런스 줄(후크 한 줄 + 링크)로만 표시 — 본문 덤프 없음 */
+    .refs { margin-top:10px; }
+    .refs-head { font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--line); }
+    .ref-row { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .ref-row:last-child { border-bottom:0; }
+    .ref-row .no { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .ref-row .ref-body { grid-column:2 / span 9; min-width:0; }
+    .ref-row .ref-title { font-weight:700; letter-spacing:-.01em; }
+    .ref-row .ref-hook { color:var(--muted); margin-top:2px; }
+    .ref-row .ref-links { margin-top:4px; font-size:.76rem; font-weight:700; }
+    .ref-row .ref-links a { color:var(--red); text-decoration:none; border-bottom:1px solid var(--red); margin-right:14px; }
+
+    .research { margin-top:26px; padding:24px 0 10px; background:var(--soft); }
+    .research-inner { padding:24px 28px; }
+    .research-head { font-size:.82rem; font-weight:900; letter-spacing:.04em; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .research-head .dot { color:var(--red); }
+    .research-narrative { font-size:1.02rem; line-height:1.85; color:var(--ink); max-width:72ch; margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .links { list-style:none; }
+    .links li { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; padding:13px 0; border-bottom:1px solid var(--line); }
+    .links li:last-child { border-bottom: 0; }
+    .links li > .t { grid-column:1 / span 2; color:var(--red); font-size:.68rem; font-weight:900; letter-spacing:.04em; }
+    .links a.rlink { grid-column:3 / span 7; min-width:0; display:flex; flex-direction:column; text-decoration:none; }
+    .links a.rlink b { font-size:.92rem; line-height:1.35; }
+    .links a.rlink span { margin-top:3px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .links li > small.rdate { grid-column:11 / -1; color:var(--muted); font-size:.72rem; text-align:right; }
+    .research-empty { padding:16px 0; color:var(--muted); font-size:.85rem; }
+    .research-note { margin-top:16px; padding:12px 14px; background:#fff; border-left:3px solid var(--red); color:var(--muted); font-size:.78rem; line-height:1.6; }
+    .links a.rlink .src-tag { order:-1; align-self:flex-start; margin-bottom:5px; display:inline-block; font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; }
+    .links a.rlink .src-tag-web { color:var(--muted); }
+    .links a.rlink .src-tag-newshada { color:var(--red); border-color:var(--red); }
+    .links a.rlink .src-tag-hackernews { color:#ff6600; border-color:#ff6600; }
+    .links a.rlink .src-tag-korean_economic_news { color:#0a5c36; border-color:#0a5c36; }
+
+    .foot { margin-top:70px; padding-top:12px; border-top:1px solid var(--ink); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+
+    @media (max-width: 760px) {
+      .page { width:min(100% - 28px, 680px); padding-top:18px; }
+      .grid { column-gap:10px; }
+      .brand { grid-column:1 / span 7; }
+      .issue { grid-column:9 / -1; }
+      .hero { margin-top:50px; }
+      .hero-date { grid-column:1 / -1; font-size:clamp(2.6rem,13vw,4.4rem); line-height:.95; }
+      .hero-note { grid-column:7 / -1; margin-top:34px; }
+      .metrics { margin-top:42px; }
+      .metric { grid-column:span 6; min-height:112px; padding:13px 8px 13px 0; border-bottom:1px solid var(--line); }
+      .metric:nth-child(even) { border-right:0; padding-left:10px; }
+      .metric strong { font-size:2.3rem; }
+      .jump { gap:8px 14px; }
+      .section { margin-top:78px; }
+      .section-index { grid-column:1 / span 2; }
+      .section-title { grid-column:3 / -1; font-size:1.9rem; }
+      .section-meta { grid-column:3 / -1; margin-top:14px; justify-self:start; text-align:left; }
+      .ref-row { grid-template-columns:28px 1fr; gap:4px 12px; }
+      .ref-row .no,.ref-row .ref-body { grid-column:auto; }
+      .links li { grid-template-columns:72px 1fr; gap:8px 12px; }
+      .links li > .t,.links a.rlink,.links li > small.rdate { grid-column:auto; }
+      .links a.rlink { grid-column:2; }
+      .links li > small.rdate { grid-column:2; text-align:left; }
+      .research-narrative { max-width:none; }
+      .research-inner { padding:18px 14px; }
+      .foot { flex-direction:column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="mast">
+    <div class="grid"><div class="brand">스레드<br>위클리</div><div class="issue">Scrap &amp; Research Digest<br>Threads Weekly</div></div>
+    <div class="grid hero"><h1 class="hero-date">2026.12.06</h1><p class="hero-note">Sample Issue v2<span>큐레이션·에디토리얼 리서치</span></p></div>
+  </header>
+
+  <section class="grid metrics" aria-label="이번 호 통계">
+    <div class="metric"><strong>3</strong><span>다룬 토픽 수</span></div>
+    <div class="metric"><strong>14</strong><span>리서치 소스 수</span></div>
+    <div class="metric"><strong>60</strong><span>기간<em>(일)</em></span></div>
+    <div class="metric"><strong>6</strong><span>참고 원문<em>(각주)</em></span></div>
+  </section>
+  <nav class="jump" aria-label="바로가기"><a href="#topic-voice-price-floor">목소리 가격표가 다시 쓰였</a><a href="#topic-made-vs-checked">만드는 값은 0, 확인하는</a><a href="#topic-house-sell-2029">2029년부터 보유공제는 </a></nav>
+  <div class="theme-switch" role="group" aria-label="테마 선택">
+    <button type="button" data-theme-choice="system">시스템</button>
+    <button type="button" data-theme-choice="light">라이트</button>
+    <button type="button" data-theme-choice="dark">다크</button>
+  </div>
+
+  <section id="topic-voice-price-floor" class="section">
+    <div class="grid section-head"><span class="section-index">01</span><h2 class="section-title">목소리 가격표가 다시 쓰였다</h2><p class="section-meta">0.6B 로컬 모델은 Apache-2.0으로 풀렸고, ByteDance는 100만 자에 20달러를 부른다. 같은 달에 목소리 하나로 9,500만 유로(약 1,470억 원)를 잃은 회사 이야기도 나왔다. 싸진 기술과 비싸진 청구서가 같이 도착했다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">이번 주 음성 쪽에는 세 개의 가격표가 나란히 놓였다. Audio8은 0.6B로 23개 언어를, 0.1B로 CPU를 겨냥하고 llama.cpp·GGUF 경로까지 Apache-2.0으로 열었다. 최근 30일 HuggingFace 다운로드 2만9,227회는 로컬 수요가 이미 크다는 신호다. 서버 쪽은 ByteDance Seed TTS 3.0이 프리셋 543개·언어 119개·제어 태그 82개를 걸고 100만 자에 20달러를 부른다. 그 사이에서 오픈소스는 계속 작아진다 — Sopro V2 Turbo는 1억2,000만 파라미터로 애플 M3 CPU에서 실시간 계수 0.24, 첫 소리까지 300ms를 기록했고, GeekNews에 올라온 Pocket TTS는 1억 파라미터로 워드 오류율 1.84를 찍었다. 값이 내려간 만큼 오용의 청구서도 같이 올라간다. 한국경제는 복제된 목소리에 속아 9,500만 유로(약 1,470억 원)를 해외로 보낸 인테사 산파올로 계열사 사고와, 최근 1년 음성 딥페이크 공격을 겪었다는 CISO 41%라는 가트너 조사를 함께 전했다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=25871" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Pocket TTS: CPU에 목소리를 부여하는 고품질 TTS</b><span>1억 파라미터, 약 5초 샘플로 음색·감정·억양을 복제하고 노트북 CPU에서 실시간 실행. LibriSpeech WER 1.84로 비교군 중 최저, MIT 라이선스. Intel Core Ultra 7과 애플 M3에서 CPU 실시간이 되는 두 모델 중 하나.</span></a><small class="rdate">2026</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=21414" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Chatterbox TTS - 오픈소스 텍스트 음성 변환 모델</b><span>Resemble AI의 0.5B 다국어 모델이 한국어 포함 23개 언어를 지원. [laugh]·[cough] 같은 준언어 태그를 넣고, 생성 음성 전부에 PerTh 워터마크를 삽입해 압축·편집 후에도 감지 정확도가 거의 100%라고 밝힌다.</span></a><small class="rdate">2025-06-12</small></li><li><span class="t">R03</span><a class="rlink" href="https://research.haloneuro.ai/posts/sopro-v2" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Sopro V2: SOTA voice cloning TTS model that runs on your CPU</b><span>1억2,000만 파라미터 sopro-v2-turbo를 오픈소스로 공개. 애플 M3 CPU에서 오프라인 0.24 RTF, 스트리밍 첫 소리 약 300ms, H100에서는 0.07 RTF. 영어·독일어·프랑스어와 유럽 포르투갈어를 지원한다.</span></a><small class="rdate">2026-08-27</small></li><li><span class="t">R04</span><a class="rlink" href="https://www.zyphra.com/our-work/zonos3-mini" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>ZONOS3-Mini: compact zero-shot voice-cloning TTS with SOTA performance</b><span>Zyphra가 2026-11-09 공개한 소형 제로샷 음성복제 모델. 자사 벤치마크에서 SOTA를 주장하며 로컬·브라우저 플레이그라운드를 함께 제공한다. HN에는 2점으로 조용히 올라왔다.</span></a><small class="rdate">2026-11-09</small></li><li><span class="t">R05</span><a class="rlink" href="https://www.hankyung.com/article/202609292129g" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>회장님까지 속인 그놈 목소리…회삿돈 1500억 날아갔다</b><span>인테사 산파올로 프라이빗뱅킹 계열사 피데우람이 복제된 변호사 목소리와 위조 메시지에 속아 9,500만 유로(약 1,470억 원)를 송금. 가트너 조사에서 CISO 41%가 최근 1년 음성 딥페이크 공격을 경험했다고 답했다.</span></a><small class="rdate">2026-09-29</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hankyung.com/article/202504086565g" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>&quot;영락없는 자녀 목소린데&quot;…AI 보이스피싱, AI로 방지</b><span>딸 목소리를 복제한 전화로 2,000만 원 인출을 유도한 실제 사례. 보이스피싱 1인당 평균 피해 4,100만 원, 피해액은 3개월 만에 249억 원에서 610억 원으로 2.5배 늘었다.</span></a><small class="rdate">2025-04-08</small></li></ul></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (2)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">Audio8 TTS — 제로샷 음성 복제를 지원하는 경량 TTS</div><div class="ref-hook">0.6B는 23개 언어, 0.1B는 CPU. llama.cpp·GGUF 로컬 경로까지 Apache-2.0. 최근 30일 HuggingFace 다운로드 2만9,227회, GitHub 스타 2,674개, 저장소 6.33GB.</div><div class="ref-links"><a href="https://digitalbourgeois.tistory.com/4735" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-27%20Audio8%20TTS%20%EC%A0%9C%EB%A1%9C%EC%83%B7%20%EC%9D%8C%EC%84%B1%EB%B3%B5%EC%A0%9C%20%EA%B2%BD%EB%9F%89%20%EB%AA%A8%EB%8D%B8%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">ByteDance Seed TTS 3.0 — &quot;ElevenLabs의 경쟁자가 또 등장&quot;</div><div class="ref-hook">공개 프리셋 543개, 언어 119개, 제어 태그 82개(감정 31·전달 23·발성 28). BytePlus 종량제 100만 자에 20달러, 1회 입력 1만 자(약 9분).</div><div class="ref-links"><a href="https://www.threads.com/@choi.openai/post/DgaXACuASOI" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-02%20ByteDance%20Seed%20TTS%203.0%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-made-vs-checked" class="section">
+    <div class="grid section-head"><span class="section-index">02</span><h2 class="section-title">만드는 값은 0, 확인하는 값은 최고가</h2><p class="section-meta">한 문장으로 아키텍처 다이어그램이 나오고, 로그인 없이 UI 480개가 복붙된다. 그런데 Anthropic은 러스트로 옮긴 API가 테스트 98%를 통과했는데도 운영에서는 4분의 1만 맞았다고 적었다. 만드는 쪽과 확인하는 쪽의 가격이 반대로 움직인다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">Anthropic이 Messages API를 파이썬에서 러스트로 옮긴 기록은 이번 주 가장 불편한 숫자를 남겼다. Claude가 핵심 요청 경로 첫 판을 일주일 만에 썼지만, 2026년 4월 시점에 기존 테스트 98%를 통과한 코드는 실제 트래픽에서 4분의 1만 파이썬과 같은 답을 냈다. 해법은 새 코드를 믿는 것이 아니라 옛 코드를 검증기로 세우는 것이었다 — 같은 요청을 양쪽에 넣고 단계별 결과를 비교해 일치율을 99.6%까지 끌어올린 뒤 트래픽을 옮겼다. 만드는 쪽은 이미 한 문장 단위다. stack-diagram은 &#x27;Next.js + Vercel, DB는 Neon&#x27; 같은 한 줄에서 공식 로고가 박힌 아키텍처 HTML과 PNG를 뽑고, Lucian은 로그인 없이 UI 요소 480개를 복붙하게 한다. Bun은 53만5,496줄을 이틀 만에 64개 에이전트로 옮겼고 11일 만에 끝냈다. 그런데 시장의 돈은 반대편으로 간다. Antithesis가 AI 코드 검증으로 1억500만 달러를 유치했고 Endor Labs 9,000만 달러, OX Security 6,000만 달러가 뒤따랐다. 가트너는 AI 애플리케이션 보안 테스트 시장을 내년 51억 달러로 본다. 만드는 값이 0에 가까워질수록 확인하는 값이 최고가가 되는 구조다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=31855" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Claude Code로 대규모 코드 마이그레이션을 수행한 방법</b><span>개별 코드를 고치는 대신 코드를 생성하는 반복 루프를 개선했다는 정리. Bun의 Zig→Rust는 2주 미만에 100만 줄을 생성해 기존 테스트를 100% 통과했고, Python→TypeScript는 주말에 16만5,000줄을 옮기며 8개 단계 관문과 3회의 적대적 검토를 돌렸다.</span></a><small class="rdate">2026</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=31890" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>AI로 11일 만에 끝낸 Bun의 Zig→Rust 재작성에서 배울 점</b><span>53만5,496줄의 Zig 코드를 64개 에이전트가 이틀 동안 Rust로 이관. 각 커밋은 반영 전 두 차례 적대적 검토를 거쳤고, 1~2년 걸릴 작업이 11일로 줄었다는 사례 정리.</span></a><small class="rdate">2026</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.ycombinator.com/item?id=48149798" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Anthropic&#x27;s Bun Rust rewrite merged at speed of AI</b><span>The Register가 Bun의 Zig→Rust 이관을 다룬 기사. HN에 2026-05-15 올라왔고, 이후 Anthropic의 Messages API 러스트 이관 글에서 같은 검증 문제가 더 구체적인 수치로 드러난다.</span></a><small class="rdate">2026-05-15</small></li><li><span class="t">R04</span><a class="rlink" href="https://www.hankyung.com/article/202512129930i" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>AI가 쏟아낸 &#x27;슬롭&#x27; 잡는다…돈 쏠리는 코드 검증 스타트업</b><span>Antithesis가 시리즈 A로 1억500만 달러 유치(제인 스트리트 주도), Endor Labs 9,000만 달러, OX Security 6,000만 달러. 가트너는 AI 애플리케이션 보안 테스트 시장을 내년 51억 달러(약 7조 2,000억 원)로 전망했다.</span></a><small class="rdate">2025-12-12</small></li><li><span class="t">R05</span><a class="rlink" href="https://www.hankyung.com/article/202607018663g" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>&quot;월 1억 값어치 하나&quot;…기업들, &#x27;돈 먹는 하마&#x27; AI 공포</b><span>에이전트형 코딩은 단순 코드 채팅보다 최대 1,000배 많은 토큰을 쓰고, 같은 작업도 실행마다 사용량이 최대 30배 차이 났다. 토큰을 더 쓴다고 정확도가 비례하지 않았고, 가트너는 AI 코딩 비용이 2028년 평균 개발자 연봉을 넘을 수 있다고 본다.</span></a><small class="rdate">2026-07-01</small></li></ul></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (3)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">Claude가 짠 러스트 API — 테스트 98% 통과인데 운영에선 4분의 1만 맞았다</div><div class="ref-hook">테스트 98% 통과 → 운영 일치 25%(2026-04). 최종 99.6%, CPU 70% 절감, 첫 토큰 20% 단축. 약 700개 테스트 중 100개 넘는 단언이 포팅 과정에서 느슨해졌다.</div><div class="ref-links"><a href="https://www.threads.com/@yoonkwon_ai/post/DgRRz6BGRcR" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-11-28%20Anthropic%20Messages%20API%20%EB%9F%AC%EC%8A%A4%ED%8A%B8%20%EC%9D%B4%EA%B4%80%20%EA%B2%80%EC%A6%9D%20%EB%A3%A8%ED%94%84%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">stack-diagram — 문장 한 줄로 공식 로고 아키텍처 다이어그램</div><div class="ref-hook">만든 지 한 달에 스타 3,061. 문장 한 줄에서 자체완결 HTML 1개 + PNG(라이트·다크) + TSX. MIT. 아이콘은 AWS·GCP·Azure 공식 패키지를 런타임에 직접 받는다.</div><div class="ref-links"><a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-02%20stack-diagram%20-%20%EA%B3%B5%EC%8B%9D%20%EB%A1%9C%EA%B3%A0%EB%A1%9C%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EB%8B%A4%EC%9D%B4%EC%96%B4%EA%B7%B8%EB%9E%A8%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">03</span><div class="ref-body"><div class="ref-title">Lucian UX/UI Prompt — 로그인·결제 없이 480개 UI 요소 복붙</div><div class="ref-hook">요소 480개·분류 27개, MIT. 로그인·결제 없이 카탈로그와 코드 전체를 쿠키 없는 curl로 받았다. HTML·CSS·JS에 외부 라이브러리 의존 0.</div><div class="ref-links"><a href="https://www.threads.com/@figma_tutor/post/DggLhSXE-Td" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-05%20Lucian%20UXUI%20Prompt%20480%EA%B0%9C%20UI%20%EC%9A%94%EC%86%8C%20%EB%B3%B5%EB%B6%99%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-house-sell-2029" class="section">
+    <div class="grid section-head"><span class="section-index">03</span><h2 class="section-title">2029년부터 보유공제는 0이 된다</h2><p class="section-meta">2026-12-02 본회의를 통과한 개편은 장기보유특별공제의 기준을 보유에서 거주로 옮긴다. 20년을 보유해도 2029년 양도분부터 보유공제는 사라지고, 공제 한도는 10억 원으로 줄어든다. 같은 집, 같은 가격, 매도 연도만 바꾼 계산이 이번 주 스크랩의 본체다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">2026년 12월 2일 본회의를 통과한 세제개편안은 1세대 1주택자의 장기보유특별공제를 보유에서 거주로 옮긴다. 2028년 양도분부터 보유 연 2%·거주 연 6%로 갈라지고, 2029년 양도분부터는 보유공제가 0이 되어 거주 연 8%(최대 80%)만 남는다. 공제 한도도 새로 붙는다 — 2028년 20억 원, 2029년 이후 10억 원이다. 적용 시점은 취득일이 아니라 양도일이라, 2027년 12월 31일까지 팔면 현행 보유 4%·거주 4%가 그대로 적용된다. 스크랩한 계산대로 15억 원 아파트(취득 7억, 10년 보유)를 거주 2년으로 가정하면 실부담은 2026년 1,556만 원에서 2029년 3,466만 원으로 2.2배가 된다. 한국경제는 손주 육아로 집을 비운 70대 부부의 사례와, 등록임대 주택을 2027년 말까지 처분하지 않으면 2029년 양도분부터 장특공제가 0이 되는 임대사업자 이야기를 함께 짚었다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://magazine.hankyung.com/money/article/202609168327c" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>2026년 부동산 세제개편안 — 보유에서 실거주로</b><span>1세대 1주택 장특공제가 2029년부터 보유공제를 완전히 없애고 거주 연 8%·최대 80%만 남긴다. 공제 한도는 2028년 20억 원, 2029년 이후 10억 원. 고령·장기보유 세액공제도 거주 중심으로 전환된다.</span></a><small class="rdate">2026-09-16</small></li><li><span class="t">R02</span><a class="rlink" href="https://www.hankyung.com/article/2026080315466" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>갭투자 울고 몸테크 웃고…집주인들 계산기 바빠졌다</b><span>2027~2029년 단계 개편에서 2028년은 거주공제 연 6%·최대 60%, 보유공제 연 2%·최대 20%, 2029년부터 보유공제가 사라지고 거주 연 8%만 남는다는 정리를 제시. 매도 시점이 주요 변수가 됐다.</span></a><small class="rdate">2026-08-03</small></li><li><span class="t">R03</span><a class="rlink" href="https://www.hankyung.com/article/2026111355996" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>손주 육아하러 집 떠났다가 날벼락…70대 노부부의 탄식</b><span>거주하지 않은 기간이 그대로 세금이 된 사례. 비거주 1주택자의 종부세·양도세 부담이 커지고, 양도세 장특공제는 2029년부터 거주 연 8%만 적용되며 한도가 2028년 20억·2029년 10억 원으로 신설된다.</span></a><small class="rdate">2026-11-13</small></li></ul><p class="research-note">ℹ️ GeekNews와 Hacker News에서는 이번 주 이 개편을 직접 다룬 글을 찾지 못했습니다. 세무·부동산 개편은 한국 경제지 3건으로만 확인했고, 해외 개발자 커뮤니티에 해당 소재가 없는 것은 정상입니다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (1)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">27년까지 집을 팔아야 하는 이유 — 장기보유특별공제, 2029년부터 보유분 폐지</div><div class="ref-hook">2028년 양도분부터 보유 연 2%·거주 연 6%, 2029년부터 보유 0%·거주 연 8%(최대 80%). 공제 한도는 2028년 20억 → 2029년 10억. 본회의 2026-12-02 가결(찬성 142·반대 97·기권 14).</div><div class="ref-links"><a href="https://blog.naver.com/hermebook/224500766339" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-05%2027%EB%85%84%EA%B9%8C%EC%A7%80%20%EC%A7%91%EC%9D%84%20%ED%8C%94%EC%95%84%EC%95%BC%20%ED%95%98%EB%8A%94%20%EC%9D%B4%EC%9C%A0%20-%20%EC%9E%A5%ED%8A%B9%EA%B3%B5%EC%A0%9C%20%EA%B0%9C%ED%8E%B8%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+
+  <footer class="foot"><span>2026-12-06</span><span>Automatically generated · Threads Weekly (Sample Issue)</span></footer>
+</div>
+<script>
+(function () {
+  var KEY = 'threads-weekly-theme';
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.theme-switch button');
+  function apply(mode) {
+    if (mode === 'light' || mode === 'dark') { root.setAttribute('data-theme', mode); }
+    else { root.removeAttribute('data-theme'); mode = 'system'; }
+    buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.themeChoice === mode); });
+  }
+  var saved = localStorage.getItem(KEY) || 'system';
+  apply(saved);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.dataset.themeChoice;
+      localStorage.setItem(KEY, mode);
+      apply(mode);
+    });
+  });
+})();
+</script>
+</body>
+</html>
