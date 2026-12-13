@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>스레드 위클리</title>
+  <style>
+    :root {
+      --red: #e30613;
+      --ink: #111;
+      --paper: #fff;
+      --soft: #f2f2f2;
+      --muted: #686868;
+      --line: #c8c8c8;
+      --font: "Helvetica Neue", "Akzidenz-Grotesk", Inter, Arial, "Apple SD Gothic Neo", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    }
+    :root[data-theme="light"] { --ink:#111; --paper:#fff; --soft:#f2f2f2; --muted:#686868; --line:#c8c8c8; }
+    :root[data-theme="dark"] { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    button { font:inherit; }
+    h1,h2,h3,p,figure,blockquote,ol,ul { margin:0; }
+    ol,ul { padding:0; }
+    .page { width:min(100% - 40px, 1280px); margin:0 auto; padding:28px 0 64px; }
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; }
+    .kicker { color:var(--red); font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .rule { border-top:1px solid var(--ink); }
+
+    .mast { border-top:8px solid var(--red); padding-top:18px; }
+    .brand { grid-column:1 / span 5; font-size:clamp(1.1rem,2vw,1.65rem); font-weight:900; letter-spacing:-.04em; line-height:1; }
+    .issue { grid-column:9 / -1; text-align:right; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { margin-top:72px; align-items:end; }
+    .hero-date { grid-column:1 / span 8; font-size:clamp(2.4rem,7vw,6.4rem); font-weight:900; letter-spacing:-.06em; line-height:.9; word-break:keep-all; }
+    .hero-note { grid-column:10 / -1; padding-top:12px; border-top:1px solid var(--ink); font-size:.82rem; font-weight:700; }
+    .hero-note span { display:block; margin-top:8px; color:var(--muted); font-weight:500; }
+
+    .metrics { margin-top:64px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
+    .metric { grid-column:span 3; min-height:145px; padding:16px 12px 18px 0; border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:space-between; }
+    .metric:last-child { border-right:0; }
+    .metric strong { font-size:clamp(2.2rem,4.6vw,4.6rem); font-weight:900; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums; }
+    .metric span { max-width:10rem; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .metric em { color:var(--red); font-style:normal; }
+
+    .jump { margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 20px; }
+    .jump a { text-decoration:none; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .jump a::before { content:"↘ "; color:var(--red); }
+
+    .theme-switch { margin-top:16px; display:flex; gap:6px; }
+    .theme-switch button { border:1px solid var(--line); background:transparent; color:var(--muted); padding:5px 11px; font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; cursor:pointer; }
+    .theme-switch button.on { border-color:var(--red); color:var(--red); }
+
+    .section { margin-top:120px; }
+    .section-head { align-items:end; padding-bottom:14px; border-bottom:3px solid var(--ink); }
+    .section-index { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; }
+    .section-title { grid-column:2 / span 7; font-size:clamp(1.6rem,3vw,3.1rem); font-weight:900; letter-spacing:-.05em; line-height:1.05; }
+    .section-meta { grid-column:10 / -1; text-align:right; color:var(--muted); font-size:.76rem; font-weight:700; line-height:1.4; }
+
+    /* v2: 멤버 기사는 짧은 레퍼런스 줄(후크 한 줄 + 링크)로만 표시 — 본문 덤프 없음 */
+    .refs { margin-top:10px; }
+    .refs-head { font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--line); }
+    .ref-row { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .ref-row:last-child { border-bottom:0; }
+    .ref-row .no { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .ref-row .ref-body { grid-column:2 / span 9; min-width:0; }
+    .ref-row .ref-title { font-weight:700; letter-spacing:-.01em; }
+    .ref-row .ref-hook { color:var(--muted); margin-top:2px; }
+    .ref-row .ref-links { margin-top:4px; font-size:.76rem; font-weight:700; }
+    .ref-row .ref-links a { color:var(--red); text-decoration:none; border-bottom:1px solid var(--red); margin-right:14px; }
+
+    .research { margin-top:26px; padding:24px 0 10px; background:var(--soft); }
+    .research-inner { padding:24px 28px; }
+    .research-head { font-size:.82rem; font-weight:900; letter-spacing:.04em; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .research-head .dot { color:var(--red); }
+    .research-narrative { font-size:1.02rem; line-height:1.85; color:var(--ink); max-width:72ch; margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .links { list-style:none; }
+    .links li { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; padding:13px 0; border-bottom:1px solid var(--line); }
+    .links li:last-child { border-bottom: 0; }
+    .links li > .t { grid-column:1 / span 2; color:var(--red); font-size:.68rem; font-weight:900; letter-spacing:.04em; }
+    .links a.rlink { grid-column:3 / span 7; min-width:0; display:flex; flex-direction:column; text-decoration:none; }
+    .links a.rlink b { font-size:.92rem; line-height:1.35; }
+    .links a.rlink span { margin-top:3px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .links li > small.rdate { grid-column:11 / -1; color:var(--muted); font-size:.72rem; text-align:right; }
+    .research-empty { padding:16px 0; color:var(--muted); font-size:.85rem; }
+    .research-note { margin-top:16px; padding:12px 14px; background:#fff; border-left:3px solid var(--red); color:var(--muted); font-size:.78rem; line-height:1.6; }
+    .links a.rlink .src-tag { order:-1; align-self:flex-start; margin-bottom:5px; display:inline-block; font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; }
+    .links a.rlink .src-tag-web { color:var(--muted); }
+    .links a.rlink .src-tag-newshada { color:var(--red); border-color:var(--red); }
+    .links a.rlink .src-tag-hackernews { color:#ff6600; border-color:#ff6600; }
+    .links a.rlink .src-tag-korean_economic_news { color:#0a5c36; border-color:#0a5c36; }
+
+    .foot { margin-top:70px; padding-top:12px; border-top:1px solid var(--ink); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+
+    @media (max-width: 760px) {
+      .page { width:min(100% - 28px, 680px); padding-top:18px; }
+      .grid { column-gap:10px; }
+      .brand { grid-column:1 / span 7; }
+      .issue { grid-column:9 / -1; }
+      .hero { margin-top:50px; }
+      .hero-date { grid-column:1 / -1; font-size:clamp(2.6rem,13vw,4.4rem); line-height:.95; }
+      .hero-note { grid-column:7 / -1; margin-top:34px; }
+      .metrics { margin-top:42px; }
+      .metric { grid-column:span 6; min-height:112px; padding:13px 8px 13px 0; border-bottom:1px solid var(--line); }
+      .metric:nth-child(even) { border-right:0; padding-left:10px; }
+      .metric strong { font-size:2.3rem; }
+      .jump { gap:8px 14px; }
+      .section { margin-top:78px; }
+      .section-index { grid-column:1 / span 2; }
+      .section-title { grid-column:3 / -1; font-size:1.9rem; }
+      .section-meta { grid-column:3 / -1; margin-top:14px; justify-self:start; text-align:left; }
+      .ref-row { grid-template-columns:28px 1fr; gap:4px 12px; }
+      .ref-row .no,.ref-row .ref-body { grid-column:auto; }
+      .links li { grid-template-columns:72px 1fr; gap:8px 12px; }
+      .links li > .t,.links a.rlink,.links li > small.rdate { grid-column:auto; }
+      .links a.rlink { grid-column:2; }
+      .links li > small.rdate { grid-column:2; text-align:left; }
+      .research-narrative { max-width:none; }
+      .research-inner { padding:18px 14px; }
+      .foot { flex-direction:column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="mast">
+    <div class="grid"><div class="brand">스레드<br>위클리</div><div class="issue">Scrap &amp; Research Digest<br>Threads Weekly</div></div>
+    <div class="grid hero"><h1 class="hero-date">2026.12.13</h1><p class="hero-note">Sample Issue v2<span>큐레이션·에디토리얼 리서치</span></p></div>
+  </header>
+
+  <section class="grid metrics" aria-label="이번 호 통계">
+    <div class="metric"><strong>3</strong><span>다룬 토픽 수</span></div>
+    <div class="metric"><strong>20</strong><span>리서치 소스 수</span></div>
+    <div class="metric"><strong>58</strong><span>기간<em>(일)</em></span></div>
+    <div class="metric"><strong>7</strong><span>참고 원문<em>(각주)</em></span></div>
+  </section>
+  <nav class="jump" aria-label="바로가기"><a href="#topic-local-moe-three-boxes">35B를 16GB 카드에,</a><a href="#topic-agent-ceiling-scope">에이전트의 천장은 시킨 일</a><a href="#topic-hnsw-graph-search">100만 벡터 중 200개</a></nav>
+  <div class="theme-switch" role="group" aria-label="테마 선택">
+    <button type="button" data-theme-choice="system">시스템</button>
+    <button type="button" data-theme-choice="light">라이트</button>
+    <button type="button" data-theme-choice="dark">다크</button>
+  </div>
+
+  <section id="topic-local-moe-three-boxes" class="section">
+    <div class="grid section-head"><span class="section-index">01</span><h2 class="section-title">35B를 16GB 카드에, 32GB 맥에, 1,500만원 상자에</h2><p class="section-meta">같은 35B-A3B 계열이 세 가지 하드웨어에서 돌아갔다. RTX 4080 16GB는 185 tok/s를 찍었지만 그때 컨텍스트는 677토큰이었다. M2 Max 32GB는 42.36 tok/s로 한국어 판을 돌렸고, 1,500만원 Tenstorrent 4칩은 256K 컨텍스트에서 200~300 t/s/u를 적었다. 숫자마다 측정 조건이 다르다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">로컬 35B의 이번 주는 하드웨어 자랑 대회였다. Qwen4-35B-A3B는 언어 350억 중 토큰당 약 30억만 깨우고, 200억 규모 n-gram 임베딩을 따로 두는 MoE다. 전체 56.8B인데도 4비트로 줄이면 16GB 카드에 들어간다. GeekNews는 기본 컨텍스트 1,048,576토큰과 Apache-2.0, 40층 구조(3×(Gated DeltaNet→MoE) 뒤에 1×(Qwen Sparse Attention→MoE)를 열 번 반복)를 정리했다. 그 위에 얹히는 LoRA 생태계도 빨랐다. 공개 7일 만에 다운로드 21만4,555회, 어댑터 115개가 올라왔고, 오늘 공개된 KoCocoa 어댑터는 33MB 파일 하나로 한자·가나 섞임을 잡는다. 다만 숫자마다 조건이 다르다. RTX 4080의 185 tok/s는 컨텍스트가 677토큰일 때의 실행 평균이고, M2 Max의 42.36 tok/s는 32K 문맥·MTP 켬 조건이며, Tenstorrent 4칩의 200~300 t/s/u는 1,500만원 장비에서 32명 동시 사용을 전제로 한 값이다. 같은 &#x27;35B가 돌아간다&#x27;도 세 가지 다른 문장이다. 그리고 로컬이 만능은 아니다 — 한 개발자는 실제 프런트·백엔드 작업에서 Qwen4가 GPT보다 수정 요청을 더 많이 받았고 보안 검사 2건을 빠뜨렸다고 적었다. 검토 도구도 GPT를 썼다는 점은 편향 가능성으로 남는다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=38350" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Qwen4-35B-A3B - 100만 토큰 컨텍스트를 지원하는 멀티모달 MoE 모델</b><span>언어 350억 파라미터 중 토큰당 약 30억 활성 + 200억 n-gram 임베딩. 기본 컨텍스트 1,048,576토큰, Apache-2.0. 40층이 3×(Gated DeltaNet→MoE) + 1×(Qwen Sparse Attention→MoE) 패턴을 10회 반복하고, 전문가 256개 중 라우티드 8개 + 공유 1개를 쓴다.</span></a><small class="rdate">2026-12-04</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=38863" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Qwen4-35B-A3B-KoCocoa-rsLoRA - 33MB 한국어·영어 특화 어댑터</b><span>GGUF F16 33.05MB / PEFT 66.1MB, Apache-2.0. MoE 라우터와 512개 전문가를 동결하고 공유 어텐션 q/k/v/o·dense MLP·lm_head에만 rsLoRA를 적용해, 20~70GB 재다운로드 없이 교차 스크립트 누수를 줄이는 것이 목표.</span></a><small class="rdate">2026-12-13</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.hada.io/topic?id=38628" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>로컬 LLM으로 개발할 시대가 왔나?</b><span>로컬 Qwen4 35B A3B와 GPT Terra 6.1을 실제 프런트·백엔드 업무로 비교. 응답 속도는 비슷했지만 Qwen4는 요구사항 빈틈을 채우지 못해 수정 요청이 더 많았고, 보안 검사 일부를 계획·구현에서 빠뜨렸다. 리뷰가 Qwen4 코드에서 보안 문제 2건, GPT 코드에서 0건을 찾았으나 검토 도구도 GPT라 평가 편향 가능성이 남는다. 토큰 80% 절감은 실측이 아닌 추정.</span></a><small class="rdate">2026-12-09</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.ycombinator.com/item?id=50755448" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Qwen4-35B-A3B (Hugging Face 공개)</b><span>모델 공개 글 자체가 HN 1,036점. 같은 날 Artificial Analysis 페이지도 32점으로 함께 올라와, 공개 첫날부터 로컬 추론 진영의 비교 대상이 됐다.</span></a><small class="rdate">2026-12-04</small></li><li><span class="t">R05</span><a class="rlink" href="https://news.ycombinator.com/item?id=50771219" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Qwen4-35B-a3b first useful local model on my RTX3060 12 GB VRAM</b><span>12GB VRAM 한 장에서 &#x27;처음으로 쓸 만한 로컬 모델&#x27;이라는 실사용 후기. 35B MoE를 12GB 카드에 올릴 수 있게 된 것이 이 계열의 실질적 변화라는 반응. HN 10점.</span></a><small class="rdate">2026-12-05</small></li><li><span class="t">R06</span><a class="rlink" href="https://news.ycombinator.com/item?id=50798719" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Running Qwen4-35B-A3B at 1M Context on Two Radeon AI Pro R9700s</b><span>라데온 AI Pro R9700 두 장으로 1M 컨텍스트를 돌린 벤치마크. 소비자용 카드 두 장으로 100만 토큰 문맥을 노리는 경로를 수치로 남겼다. HN 4점.</span></a><small class="rdate">2026-12-07</small></li><li><span class="t">R07</span><a class="rlink" href="https://www.hankyung.com/article/202611168298O" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>비드래프트, LLM &#x27;다윈&#x27; SuperCLUE 11월 평가서 수학·과학 추론 오픈소스 부문 1위</b><span>180B 오픈웨이트 다윈이 수학·과학 추론 오픈소스 1위. 경량판 &#x27;포켓&#x27;은 노트북에서 도는 온디바이스 모델로 최근 30일 다운로드 119만 회, 허깅페이스 누적 500만 회·월 120만 회. NPU에서 초당 417토큰, GPU에서 1만8,057토큰을 기록했다고 밝혔다.</span></a><small class="rdate">2026-11-16</small></li></ul></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (4)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">Qwen4-35B-A3B, RTX 4080 16GB에서 185 tok/s — STRATA 대시보드 인증샷</div><div class="ref-hook">화면 표기 185.0 tok/s는 실행 구간 평균이고, 그 시점 컨텍스트 채움은 677 / 1024K(0%). VRAM 15.1/16GB, 전문가 캐시 4,142개·8.1GB. 1M 컨텍스트 속도로 읽으면 틀린다.</div><div class="ref-links"><a href="https://www.threads.com/@chepzel/post/Dgi4ndYiMgA" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-05%20Qwen4-35B-A3B%204080%20185tok%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">Qwen4-35B-A3B 한국어 판을 32GB 맥에 올리기 — Edge0는 실패, Strata Metal은 성공</div><div class="ref-hook">한자·가나 섞임 82%→5%, 속도 42.25→42.36 tok/s(사실상 동일). 받는 양 33.32→21.79GiB, 설치 61분→38분 48초. Edge0 포크는 48층·전문가 512개 고정이라 40층·256개 모델을 거부.</div><div class="ref-links"><a href="https://www.threads.com/@conanssam/post/Dgq79FZGbWz" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-09%20Qwen4-35B-A3B%20%ED%95%9C%EA%B5%AD%EC%96%B4%ED%8C%90%2032GB%20%EB%A7%A5%20%EC%84%9C%EB%B9%99%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">03</span><div class="ref-body"><div class="ref-title">Qwen4-35B-A3B LoRA 생태계 정리 (로컬 AI)</div><div class="ref-hook">공개 7일 누적 다운로드 21만4,555회, LoRA 115행, 최소 어댑터 17.7MiB. 한국어 혼입 31/45건→0/45건, 도구 호출 정확도 74.56%→87.97%, 출력 토큰 47% 감소(개발자 자체 시험).</div><div class="ref-links"><a href="https://www.threads.com/@miniminim71/post/DgwuDvkmBjF" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-10%20Qwen4-35B-A3B%20LoRA%20%EC%A0%95%EB%A6%AC%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">04</span><div class="ref-body"><div class="ref-title">Gemma4 31B 최적화 실전 기록 — QuietBox2 4칩, 262K context, 200~300 t/s/u</div><div class="ref-hook">Gemma4 31B를 Tenstorrent QuietBox2(P300x2, Blackhole 4칩)에서 vLLM 0.31.0으로 서빙. 256K 컨텍스트, decode 200~300 t/s/u, 장비값 1,500만원. 32명 동시 full context가 요구 조건.</div><div class="ref-links"><a href="https://www.threads.com/@slamslam__/post/Dgm_aA7GF6i" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-06%20Gemma4%2031B%20%EC%B5%9C%EC%A0%81%ED%99%94%20QuietBox2%20262K%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-agent-ceiling-scope" class="section">
+    <div class="grid section-head"><span class="section-index">02</span><h2 class="section-title">에이전트의 천장은 시킨 일의 크기다</h2><p class="section-meta">ShellBench는 실행 5만3,100건에서 같은 하네스의 모델 간 차이를 중간값 45.7%p, 같은 모델의 하네스 간 차이를 6.2%p로 쟀다. 성적을 가르는 것은 대체로 모델이다. 그런데 Addy Osmani는 병목이 모델이 아니라 시키는 사람이라고 적었다 — 작은 일만 시키면 그게 천장이 된다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">에이전트 성능 논쟁이 &#x27;모델이냐 하네스냐&#x27;로 갈릴 때, 이번 주 자료는 양쪽에 숫자를 놓는다. ShellBench는 익명화된 실제 상호작용 1,000만 건에서 뽑은 과제 100개로 모델 12종 × 하네스 5종, 5만3,100건을 채점했다. 같은 하네스 안에서 모델 간 차이는 중간값 45.7%포인트, 같은 모델에서 하네스 간 차이는 6.2%포인트. 최상위 단일 시도도 62.5%였고, 상위 모델조차 10번 중 4번은 요구를 다 채우지 못했다. 정답 기준을 모두 충족한 2만6,151건 가운데 2,589건(9.9%)은 안전 요구를 어겼다. FrontierHarness Eval은 830억 토큰·2만7,280회 실행으로 22개 구성을 비교해, 통과율 차이는 17%포인트 안인데 통과당 비용은 17배 벌어졌다고 적었다. 그 위에 Addy Osmani의 주장이 얹힌다 — 10배 생산은 이미 쉽고, 어려운 것은 10배 &#x27;검증된&#x27; 생산이며, 병목은 대개 시키는 사람이다. 조회 727만, 북마크 4만7,312가 붙은 글이다. 반대편 증거도 있다. 한국경제는 비씨카드가 업무용 에이전트 50개로 연 10만2,000시간을 줄이고 카드 검수 4시간을 5분으로 줄였다고 전했고, 포스코DX는 에이전트 113개를 &#x27;AI 직원&#x27;으로 조직화해 채권관리 업무시간을 83.3% 줄였다고 밝혔다. 숫자는 화려하지만, 그 에이전트를 고르고 검수하고 재배치한 사람의 몫은 사라지지 않는다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=37994" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>ShellBench - 실제 에이전트 사용 패턴으로 만든 업무형 에이전트 벤치마크</b><span>익명화된 실제 상호작용 1,000만 건에서 뽑은 과제 100개(요청문 중간값 43단어, 작업 폴더 중간값 188개 파일). 모델 12종 × 하네스 5종으로 5만3,100건 채점. 모델 간 차이 중간값 45.7%p vs 하네스 간 차이 6.2%p, 전체 실행의 15.7%가 안전 검사 실패, 정답 충족 2만6,151건 중 9.9%가 안전 위반.</span></a><small class="rdate">2026-11-28</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=37362" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>모델별로 가장 좋은 하네스는 무엇일까? (FrontierHarness Eval v1.1)</b><span>830억 토큰·에이전트 실행 2만7,280회, 22개 구성 × 5개 모델 × 62개 작업 × 작업당 4회. v1.0에서는 9개 하네스의 통과율 차이가 17%p 이내인데 통과당 비용 중앙값은 17배 벌어졌다. 저비용 상위 하네스는 셸 도구 하나가 호출의 61~93%를 처리했고, 실패해도 확신에 찬 최종 답변으로 끝나는 비율이 Pi 68%~Codex CLI 82%였다.</span></a><small class="rdate">2026-11-18</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.hada.io/topic?id=35443" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>에이전트 기반 검증 - AI가 쓴 코드를 스스로 검사하게 만들기</b><span>AI 코딩의 병목이 코드 작성에서 정확성 검증으로 이동했다는 정리. E2E를 하나만 고르라면 우선하고, 속성 기반 테스트(fast-check·Hypothesis·proptest)와 차등 테스트로 반례를 찾는다. 테스트가 15분 걸리면 실행 빈도가 줄고 재시도 유인이 생긴다.</span></a><small class="rdate">2026-10-16</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.ycombinator.com/item?id=50770180" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Your Ambition is your Agent&#x27;s Bottleneck (Addy Osmani)</b><span>HN 5점. 1900년대 공장이 증기기관을 전기 모터로 바꾸고도 배치를 그대로 둬 생산성이 안 오른 사례에서 출발해, &quot;에이전트에게 준 일이 그 에이전트 능력의 천장&quot;이라고 정리한다. 처방은 큰 목표 + 가드레일 + 완료 정의이고, 단계는 스크립트하지 않는다.</span></a><small class="rdate">2026-12-05</small></li><li><span class="t">R05</span><a class="rlink" href="https://magazine.hankyung.com/business/article/202611044479b" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>비씨카드 개인 AI 에이전트 전 직원에 제공…업무 속도 높인다</b><span>자체 AI 서비스 MoAI MATE를 전 직원에 제공. 하루 4시간 걸리던 카드 검수 업무를 5분으로 단축, 약 50개 업무용 에이전트로 연 10만2,000시간 절감. 공개 모델을 금융 업무에 맞게 최적화해 처리 속도 최대 3배, 운영 비용 최대 70% 절감.</span></a><small class="rdate">2026-11-04</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hankyung.com/article/2026020943301" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>포스코DX &#x27;AI 회계&#x27; 전면 도입…채권관리 업무시간 83% 줄여</b><span>재무·사무 영역에 AI 에이전트 113개를 &#x27;AI 워크포스&#x27;로 조직화. 채권관리 파일럿에서 업무 처리 시간 83.3% 감소, 일부 결산은 수일→수분. 성과가 낮은 에이전트는 재배치하거나 사용을 중단한다.</span></a><small class="rdate">2026-02-09</small></li></ul></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (2)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">야망이 에이전트의 병목이다 (Your Ambition is your Agent&#x27;s Bottleneck)</div><div class="ref-hook">조회 727만·북마크 4만7,312(조회 대비 0.65%). &quot;에이전트에게 준 일이 그 에이전트 능력의 천장&quot;, &quot;슬롭은 2년 전보다 1000배 싸졌다&quot;. 처방은 큰 목표 + 가드레일 + 완료 정의, 단계 스크립트 금지.</div><div class="ref-links"><a href="https://x.com/addyosmani/article/2128026328871952420" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-06%20%EC%95%BC%EB%A7%9D%EC%9D%B4%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EC%9D%98%20%EB%B3%91%EB%AA%A9%EC%9D%B4%EB%8B%A4%2FREADME.md">옵시디언 📓</a></div></div></div><div class="ref-row"><span class="no">02</span><div class="ref-body"><div class="ref-title">클로드코드 하네스 최적화 프롬프트 (안티그래비티 진단)</div><div class="ref-hook">클로드코드에 반복 지시해도 안 되던 하네스 최적화를 안티그래비티(Gemini 4 카본/네온)에 진단 프롬프트로 맡겨 해결. 3단계 차원 축소(결정적 스크립트 → 온디맨드 스킬 → 자유 탐색)가 본체.</div><div class="ref-links"><a href="https://www.threads.com/@tofukyung/post/DgpZnphE7Ba" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-07%20%ED%81%B4%EB%A1%9C%EB%93%9C%EC%BD%94%EB%93%9C%20%ED%95%98%EB%84%A4%EC%8A%A4%20%EC%B5%9C%EC%A0%81%ED%99%94%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%20%28%EC%95%88%ED%8B%B0%EA%B7%B8%EB%9E%98%EB%B9%84%ED%8B%B0%29%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-hnsw-graph-search" class="section">
+    <div class="grid section-head"><span class="section-index">03</span><h2 class="section-title">100만 벡터 중 200개만 본다</h2><p class="section-meta">IVF는 벡터를 고정 버킷에 넣고, 쿼리가 경계에 걸치면 조용히 틀린다. HNSW는 이웃 그래프를 계층으로 쌓아 상위 층에서 멀리 건너뛰고 아래층에서 좁힌다. 100만 벡터에서 실제로 확인하는 후보는 50~200개. 그런데 한국에는 이 연산을 칩으로 옮기려는 회사가 있다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">RAG 검색의 병목은 임베딩이 아니라 인덱스 구조다. Towards AI의 HNSW 시각 가이드를 옮긴 스레드에 따르면, IVF는 벡터를 고정 버킷에 넣기 때문에 쿼리가 두 군집 경계에 걸치면 가장 가까운 이웃을 자신 있게 놓친다. HNSW는 최근접 이웃 그래프를 계층으로 쌓아 상위 층에서 크게 건너뛰고 하위 층에서 좁힌다. 100만 벡터 검색에서 실제로 확인하는 후보는 보통 50~200개, PQ로는 약 15배 압축한다. 층은 동전 던지기로 정해져 0층이 거의 전부이고, 프로덕션 기본값은 M=16·max_layers=6이다. 실무 조언도 붙는다 — 500만 벡터 이하라면 pgvector, 그 이상이면 전용 벡터 DB. 다만 HN에서 224점을 받은 antirez의 &#x27;Scaling HNSWs&#x27;, 213점짜리 pg_vectorsearch, 138점짜리 &#x27;Why HNSW is not the answer&#x27;가 같이 말하는 것은 그래프가 메모리를 많이 먹고 삽입·재색인이 비싸다는 단점이다. GeekNews가 옮긴 Weaviate 2년 회고도 &#x27;인덱스가 검색 품질을 결정하고, 필터링이 항상 속도를 올리지는 않는다&#x27;고 적었다. 한국에서는 이 연산을 반도체로 옮기려는 시도가 있다. 한국경제는 디노티시아가 벡터DB 전용 칩 VDPU 설계를 마치고 파운드리로 첫 칩을 확보한 뒤 이듬해 초 상용화를 목표로 한다고 전했다. 검색이 소프트웨어 설정에서 칩 특기가 될 만큼 커졌다는 신호다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.ycombinator.com/item?id=45887466" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Scaling HNSWs (antirez)</b><span>HN 224점. HNSW를 실제로 대규모로 굴릴 때 무엇이 먼저 무너지는지(메모리·삽입 비용·재색인)를 다룬 글. 그래프 인덱스의 이론이 아니라 운영 쪽 한계를 지적한다.</span></a><small class="rdate">2025-11-11</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.ycombinator.com/item?id=50086165" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Pg_vectorsearch: An index that is faster than pgvector&#x27;s IVFFlat and HNSW</b><span>HN 213점. PostgreSQL 안에서 pgvector의 IVFFlat·HNSW보다 빠른 인덱스를 내세운 확장. &#x27;벡터 검색 = HNSW&#x27;가 굳어진 뒤에도 인덱스 선택지가 계속 늘고 있다는 신호.</span></a><small class="rdate">2026-10-14</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.ycombinator.com/item?id=42496465" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Why HNSW is not the answer and disk-based alternatives might be more practical</b><span>HN 138점. HNSW가 메모리에 전부 올라가야 하는 구조라 비용과 재색인 부담이 크고, 규모가 커지면 디스크 기반 대안이 더 현실적이라는 반론.</span></a><small class="rdate">2024-12-23</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.hada.io/topic?id=24127" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>PGVector에 대한 반론</b><span>수백만 벡터 HNSW 인덱스 생성에 10GB 이상 RAM이 들 수 있고 IVFFlat은 클러스터 재분배가 안 돼 주기적 재빌드가 필요하다는 지적. pre/post 필터링과 쿼리 플래너 한계도 함께 다룬다. 댓글에는 1억 개 768차원 벡터를 20분에 인덱싱했다는 VectorChord 측 반론이 붙었다.</span></a><small class="rdate">2025-11-04</small></li><li><span class="t">R05</span><a class="rlink" href="https://news.hada.io/topic?id=22209" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Vector DB 회사에 2년간 다니면서 배운 것들</b><span>Weaviate 2년 회고 37가지. BM25 키워드 검색을 베이스라인으로 먼저 재고, 벡터 검색은 근사이며, 필터링이 HNSW 그래프 연결성을 깨서 항상 속도를 올리지는 않는다. 이진 양자화로 저장 32배 절감 같은 실무 수치도 있다.</span></a><small class="rdate">2025-07-28</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hankyung.com/article/202601152368i" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>디노티시아, 1세대 VDPU 설계 완료…벡터DB 공략</b><span>벡터DB 전용 칩인 벡터DB프로세싱유닛(VDPU) 설계를 완료했다는 보도. 생성형 AI 검색의 핵심 인프라인 벡터DB 처리 속도를 전용 칩으로 끌어올려 기존 칩 기업이 비워둔 틈새를 노린다는 전략.</span></a><small class="rdate">2026-01-15</small></li><li><span class="t">R07</span><a class="rlink" href="https://www.hankyung.com/article/202602031155i" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>디노티시아, IPO 도전…한국투자·신한투자증권과 착수</b><span>RAG 기반 VDPU를 개발해 최근 설계를 완료하고, 파운드리 생산으로 6월 첫 반도체 칩을 확보한 뒤 이듬해 초 상용화를 목표로 한다고 밝혔다. 자체 벡터DB &#x27;씨홀스&#x27;로 이미 고객사와 매출을 확보했다는 설명.</span></a><small class="rdate">2026-02-03</small></li></ul></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (1)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">RAG 검색의 핵심, HNSW 인덱스 구조 정리</div><div class="ref-hook">100만 벡터 검색에서 확인 후보 50~200개, PQ 약 15배 압축, pgvector는 0.5부터 HNSW. 결론은 500만 벡터 이하 pgvector, 그 이상은 전용 벡터 DB. 층 배정은 동전 던지기(실제 편향 약 80/20).</div><div class="ref-links"><a href="https://pub.towardsai.net/the-highway-through-high-dimensional-space-a-visual-guide-to-hnsw-60651286d703" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-12%20HNSW%20%EC%9D%B8%EB%8D%B1%EC%8A%A4%20%EA%B5%AC%EC%A1%B0%20%28RAG%29%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+
+  <footer class="foot"><span>2026-12-13</span><span>Automatically generated · Threads Weekly (Sample Issue)</span></footer>
+</div>
+<script>
+(function () {
+  var KEY = 'threads-weekly-theme';
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.theme-switch button');
+  function apply(mode) {
+    if (mode === 'light' || mode === 'dark') { root.setAttribute('data-theme', mode); }
+    else { root.removeAttribute('data-theme'); mode = 'system'; }
+    buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.themeChoice === mode); });
+  }
+  var saved = localStorage.getItem(KEY) || 'system';
+  apply(saved);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.dataset.themeChoice;
+      localStorage.setItem(KEY, mode);
+      apply(mode);
+    });
+  });
+})();
+</script>
+</body>
+</html>
