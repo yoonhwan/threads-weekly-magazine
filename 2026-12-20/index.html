@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>스레드 위클리</title>
+  <style>
+    :root {
+      --red: #e30613;
+      --ink: #111;
+      --paper: #fff;
+      --soft: #f2f2f2;
+      --muted: #686868;
+      --line: #c8c8c8;
+      --font: "Helvetica Neue", "Akzidenz-Grotesk", Inter, Arial, "Apple SD Gothic Neo", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    }
+    :root[data-theme="light"] { --ink:#111; --paper:#fff; --soft:#f2f2f2; --muted:#686868; --line:#c8c8c8; }
+    :root[data-theme="dark"] { --ink:#fff; --paper:#080808; --soft:#171717; --muted:#aaa; --line:#3b3b3b; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    button { font:inherit; }
+    h1,h2,h3,p,figure,blockquote,ol,ul { margin:0; }
+    ol,ul { padding:0; }
+    .page { width:min(100% - 40px, 1280px); margin:0 auto; padding:28px 0 64px; }
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; }
+    .kicker { color:var(--red); font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .rule { border-top:1px solid var(--ink); }
+
+    .mast { border-top:8px solid var(--red); padding-top:18px; }
+    .brand { grid-column:1 / span 5; font-size:clamp(1.1rem,2vw,1.65rem); font-weight:900; letter-spacing:-.04em; line-height:1; }
+    .issue { grid-column:9 / -1; text-align:right; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { margin-top:72px; align-items:end; }
+    .hero-date { grid-column:1 / span 8; font-size:clamp(2.4rem,7vw,6.4rem); font-weight:900; letter-spacing:-.06em; line-height:.9; word-break:keep-all; }
+    .hero-note { grid-column:10 / -1; padding-top:12px; border-top:1px solid var(--ink); font-size:.82rem; font-weight:700; }
+    .hero-note span { display:block; margin-top:8px; color:var(--muted); font-weight:500; }
+
+    .metrics { margin-top:64px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); }
+    .metric { grid-column:span 3; min-height:145px; padding:16px 12px 18px 0; border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:space-between; }
+    .metric:last-child { border-right:0; }
+    .metric strong { font-size:clamp(2.2rem,4.6vw,4.6rem); font-weight:900; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums; }
+    .metric span { max-width:10rem; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .metric em { color:var(--red); font-style:normal; }
+
+    .jump { margin-top:18px; display:flex; flex-wrap:wrap; gap:6px 20px; }
+    .jump a { text-decoration:none; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .jump a::before { content:"↘ "; color:var(--red); }
+
+    .theme-switch { margin-top:16px; display:flex; gap:6px; }
+    .theme-switch button { border:1px solid var(--line); background:transparent; color:var(--muted); padding:5px 11px; font-size:.68rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; cursor:pointer; }
+    .theme-switch button.on { border-color:var(--red); color:var(--red); }
+
+    .section { margin-top:120px; }
+    .section-head { align-items:end; padding-bottom:14px; border-bottom:3px solid var(--ink); }
+    .section-index { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; }
+    .section-title { grid-column:2 / span 7; font-size:clamp(1.6rem,3vw,3.1rem); font-weight:900; letter-spacing:-.05em; line-height:1.05; }
+    .section-meta { grid-column:10 / -1; text-align:right; color:var(--muted); font-size:.76rem; font-weight:700; line-height:1.4; }
+
+    /* v2: 멤버 기사는 짧은 레퍼런스 줄(후크 한 줄 + 링크)로만 표시 — 본문 덤프 없음 */
+    .refs { margin-top:10px; }
+    .refs-head { font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; border-bottom:1px solid var(--line); }
+    .ref-row { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .ref-row:last-child { border-bottom:0; }
+    .ref-row .no { grid-column:1; color:var(--red); font-size:.8rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .ref-row .ref-body { grid-column:2 / span 9; min-width:0; }
+    .ref-row .ref-title { font-weight:700; letter-spacing:-.01em; }
+    .ref-row .ref-hook { color:var(--muted); margin-top:2px; }
+    .ref-row .ref-links { margin-top:4px; font-size:.76rem; font-weight:700; }
+    .ref-row .ref-links a { color:var(--red); text-decoration:none; border-bottom:1px solid var(--red); margin-right:14px; }
+
+    .research { margin-top:26px; padding:24px 0 10px; background:var(--soft); }
+    .research-inner { padding:24px 28px; }
+    .research-head { font-size:.82rem; font-weight:900; letter-spacing:.04em; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .research-head .dot { color:var(--red); }
+    .research-narrative { font-size:1.02rem; line-height:1.85; color:var(--ink); max-width:72ch; margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .links { list-style:none; }
+    .links li { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-items:start; padding:13px 0; border-bottom:1px solid var(--line); }
+    .links li:last-child { border-bottom: 0; }
+    .links li > .t { grid-column:1 / span 2; color:var(--red); font-size:.68rem; font-weight:900; letter-spacing:.04em; }
+    .links a.rlink { grid-column:3 / span 7; min-width:0; display:flex; flex-direction:column; text-decoration:none; }
+    .links a.rlink b { font-size:.92rem; line-height:1.35; }
+    .links a.rlink span { margin-top:3px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .links li > small.rdate { grid-column:11 / -1; color:var(--muted); font-size:.72rem; text-align:right; }
+    .research-empty { padding:16px 0; color:var(--muted); font-size:.85rem; }
+    .research-note { margin-top:16px; padding:12px 14px; background:#fff; border-left:3px solid var(--red); color:var(--muted); font-size:.78rem; line-height:1.6; }
+    .links a.rlink .src-tag { order:-1; align-self:flex-start; margin-bottom:5px; display:inline-block; font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; }
+    .links a.rlink .src-tag-web { color:var(--muted); }
+    .links a.rlink .src-tag-newshada { color:var(--red); border-color:var(--red); }
+    .links a.rlink .src-tag-hackernews { color:#ff6600; border-color:#ff6600; }
+    .links a.rlink .src-tag-korean_economic_news { color:#0a5c36; border-color:#0a5c36; }
+
+    .foot { margin-top:70px; padding-top:12px; border-top:1px solid var(--ink); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+
+    @media (max-width: 760px) {
+      .page { width:min(100% - 28px, 680px); padding-top:18px; }
+      .grid { column-gap:10px; }
+      .brand { grid-column:1 / span 7; }
+      .issue { grid-column:9 / -1; }
+      .hero { margin-top:50px; }
+      .hero-date { grid-column:1 / -1; font-size:clamp(2.6rem,13vw,4.4rem); line-height:.95; }
+      .hero-note { grid-column:7 / -1; margin-top:34px; }
+      .metrics { margin-top:42px; }
+      .metric { grid-column:span 6; min-height:112px; padding:13px 8px 13px 0; border-bottom:1px solid var(--line); }
+      .metric:nth-child(even) { border-right:0; padding-left:10px; }
+      .metric strong { font-size:2.3rem; }
+      .jump { gap:8px 14px; }
+      .section { margin-top:78px; }
+      .section-index { grid-column:1 / span 2; }
+      .section-title { grid-column:3 / -1; font-size:1.9rem; }
+      .section-meta { grid-column:3 / -1; margin-top:14px; justify-self:start; text-align:left; }
+      .ref-row { grid-template-columns:28px 1fr; gap:4px 12px; }
+      .ref-row .no,.ref-row .ref-body { grid-column:auto; }
+      .links li { grid-template-columns:72px 1fr; gap:8px 12px; }
+      .links li > .t,.links a.rlink,.links li > small.rdate { grid-column:auto; }
+      .links a.rlink { grid-column:2; }
+      .links li > small.rdate { grid-column:2; text-align:left; }
+      .research-narrative { max-width:none; }
+      .research-inner { padding:18px 14px; }
+      .foot { flex-direction:column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="mast">
+    <div class="grid"><div class="brand">스레드<br>위클리</div><div class="issue">Scrap &amp; Research Digest<br>Threads Weekly</div></div>
+    <div class="grid hero"><h1 class="hero-date">2026.12.20</h1><p class="hero-note">Sample Issue v2<span>큐레이션·에디토리얼 리서치</span></p></div>
+  </header>
+
+  <section class="grid metrics" aria-label="이번 호 통계">
+    <div class="metric"><strong>3</strong><span>다룬 토픽 수</span></div>
+    <div class="metric"><strong>24</strong><span>리서치 소스 수</span></div>
+    <div class="metric"><strong>58</strong><span>기간<em>(일)</em></span></div>
+    <div class="metric"><strong>3</strong><span>참고 원문<em>(각주)</em></span></div>
+  </section>
+  <nav class="jump" aria-label="바로가기"><a href="#topic-law-mcp-open">법 조문은 AI가 가져오고</a><a href="#topic-keytremor-motion">맥북은 당신이 친 글자를 </a><a href="#topic-desk-notes-free">월가 데스크 노트가 로그인</a></nav>
+  <div class="theme-switch" role="group" aria-label="테마 선택">
+    <button type="button" data-theme-choice="system">시스템</button>
+    <button type="button" data-theme-choice="light">라이트</button>
+    <button type="button" data-theme-choice="dark">다크</button>
+  </div>
+
+  <section id="topic-law-mcp-open" class="section">
+    <div class="grid section-head"><span class="section-index">01</span><h2 class="section-title">법 조문은 AI가 가져오고, 해석은 사람이 한다</h2><p class="section-meta">법제처가 11월 30일 국가법령정보센터(약 777만 건)를 MCP로 열었다. 커넥터 주소 하나로 ChatGPT·Claude·제미나이가 별도 로그인·인증키 없이 조문 원문과 출처 링크를 받는다. 도구는 24개(v1.0.0), 인용 검증까지 있다. 다만 별표·별지서식은 마크다운에서 빠졌고, 법제처는 &#x27;법률 자문이 아니다&#x27;라고 적는다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">법제처가 11월 30일부터 국가법령정보센터 법령정보를 MCP(Model Context Protocol)로 열었다. 국가법령정보센터는 법령·행정규칙·자치법규·판례·해석례 약 777만 건을 제공하고 하루 평균 약 106만 명이 쓰는 서비스다. 커넥터 주소는 law.go.kr/lawmcp 하나, ChatGPT·Claude·제미나이 데스크톱 앱에서 별도 로그인이나 인증키 없이 붙는다. 함께 공개된 OPEN LAW MCP v1.0.0(2026-11-26)은 도구 24개를 내놨다. 조문을 항·호·목까지 원문 그대로 가져오는 get_article, 기준일에 시행 중이던 조문을 주는 get_law_as_of_date, 인용 검증 verify_citations, 조례가 상위법령 개정을 놓쳤는지 보는 check_ordinance_updates까지 있다. 눈에 띄는 건 인용 검증이다 — &#x27;90일 이내&#x27;라고 쓴 문장을 조문과 대조해 &#x27;3개월 이내&#x27;라며 숫자가 맞지 않는다고 답한다. 글자의 실수는 잡지만 그 해고가 부당한지는 판단하지 않는다. 법제처 안내도 &#x27;법률 자문이 아닙니다&#x27;라고 밝히고, 복잡한 표·이미지로 된 별표·별지서식은 마크다운 변환에서 빠졌다. 대국민 생성형 AI 법령검색은 2027년 7월 개통 예정이다.
+
+민간 생태계가 먼저 와 있었다. GeekNews에는 3월 Korean Law MCP(법제처 API 42개를 도구 10개로, 102P)와 법망(PostgreSQL+pgvector, 주요 조문 20만 건 768차원 임베딩, 99P)이 올라왔고, 10월 korea-data-mcp는 &#x27;현행 법령 본문에 아직 시행되지 않은 개정 조문이 섞여 있다&#x27;는 함정 47개를 정리해 4P를 받았다. 11월에는 Pandex가 EU·유럽 7개국 법령을 같은 방식으로 묶어 HN에서 141점을 받았다. 반대편에는 환각 사례가 쌓여 있다 — HN 86점을 받은 &#x27;AI Hallucination Legal Cases Database&#x27;가 판례 인용을 지어낸 사건들을 모은다. 국내 리걸테크는 로앤컴퍼니가 판례 534만 건을 붙여 AI 질의응답을 내놨고(한국경제, 10월 2일), 법제처는 7월 AI 법령비서 시범 서비스를 약 24만 건 데이터로 만들었다. 조문을 가져오는 일은 거의 공짜가 됐고, 사안에 맞춰 적용하는 일이 남았다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=27995" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Korean Law MCP - 대한민국 법령 검색·조회·분석 도구</b><span>GeekNews 102P. 법제처 API 42개를 도구 10개로 묶은 MCP 서버. 약칭 자동 인식(화관법→화학물질관리법), 조문번호 변환, 3단 위임 구조 시각화, 별표 HWPX/HWP를 받아 Markdown 변환, 검색 1시간·조문 24시간 캐시. API 키는 법제처 Open API에서 무료 발급.</span></a><small class="rdate">2026-03-30</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=36277" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Show GN: korea-data-mcp – AI 에이전트가 한국 공공 API를 틀리게 읽지 않도록 해주는 MCP 서버</b><span>GeekNews 4P. 공공 API 응답을 그대로 넘기면 틀린 답이 나오는 함정 47개를 서버에서 처리. 법령의 &#x27;현행&#x27; 본문에 아직 시행되지 않은 개정 조문이 섞여 있어 기준일 시행본을 골라 주고, DART 반기 누적(153.7조)을 3개월치(74.6조)로 잘못 읽는 사례를 예시로 든다.</span></a><small class="rdate">2026-10-30</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.hada.io/topic?id=37640" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Pandex - MCP로 AI 에이전트에 공식 유럽 법률 자료 제공</b><span>EU와 유럽 7개국 법령·최고법원 판결·유럽인권재판소 자료를 하나의 API와 MCP로 제공. 법령의 과거 버전과 시행일, 원문에 연결된 인용 정보를 주고, 관할권별 수집 상태(완료·부분·미보유)를 공개한다. 베타 기간 하루 1,000회 무료.</span></a><small class="rdate">2026-11-23</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.ycombinator.com/item?id=50593481" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Pandex – Official European Law for AI Agents, over MCP</b><span>HN 141점. 유럽 법령을 MCP로 여는 같은 시도가 HN에서도 반응을 얻었다는 신호. GeekNews 37640이 소개한 것과 같은 프로젝트다.</span></a><small class="rdate">2026-11-21</small></li><li><span class="t">R05</span><a class="rlink" href="https://news.ycombinator.com/item?id=44088772" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>AI Hallucination Legal Cases Database</b><span>HN 86점. 제목 그대로 AI 환각이 법률 사건이 된 사례를 모아 둔 데이터베이스. &#x27;조문을 정확히 가져오기&#x27;가 왜 별도 인프라가 됐는지 보여 주는 반대편 증거.</span></a><small class="rdate">2025-05-25</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hankyung.com/article/2026100208751" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>로앤컴퍼니, 534만건 판례…AI로 질의응답해 찾는다</b><span>한국경제. 리걸테크 로앤컴퍼니가 AI 법률 서비스 슈퍼로이어에 판례 534만 건 검색을 붙였다. 인용 관계 분석(다른 판례가 인용한 횟수)과 쟁점 유사도 분석으로 검색 순위를 조정한다.</span></a><small class="rdate">2026-10-02</small></li><li><span class="t">R07</span><a class="rlink" href="https://www.hankyung.com/article/2026072450111" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>지방공무원서 AI 개발자로…1초만에 법령·판례 분석</b><span>한국경제. 법제처가 국무회의 지시 한 달여 만에 만든 &#x27;AI 법령비서&#x27; 시범 서비스. 법령·행정규칙·대법원 판례·자치법규 약 24만 건과 법제처 기준서 5개를 학습했고, 검색이 아니라 비교·분석 답변을 내놓는다고 설명한다.</span></a><small class="rdate">2026-07-24</small></li><li><span class="t">R08</span><a class="rlink" href="https://open.law.go.kr/LSO/mcp/mcpRelease.do" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>OPEN LAW MCP 릴리즈 v1.0.0 (법제처 국가법령정보 공동활용)</b><span>공식 릴리스 페이지(2026-11-26). 도구 24개 목록 전문: 상황 검색, 조문 조회, 기준일 조문, 시행예정 개정 안내, 인용 검증, 신구법 비교, 3단 비교, 벌칙·과태료, 별표·서식, 조례 정비 대상 점검, 판례 검색·후속 인용 판례 조회 등.</span></a><small class="rdate">2026-11-26</small></li><li><span class="t">R09</span><a class="rlink" href="https://m.korea.kr/briefing/pressReleaseView.do?newsId=156791417" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>방대한 법령정보, 인공지능(AI)이 직접 찾아 쓴다 (법제처 보도자료)</b><span>정책브리핑에 실린 법제처 보도자료(2026-11-30). MCP 제공과 마크다운 추가 개방, 국가법령정보센터 약 777만 건·하루 평균 약 106만 명, 별표·별지서식은 마크다운 변환 한계로 제외, 2027년 7월 대국민 법령검색 개통 계획.</span></a><small class="rdate">2026-11-30</small></li></ul><p class="research-note">ℹ️ 이번 호에서 찾지 못한 소스: 이 사안의 Hacker News 원글은 없다 — HN은 Pandex(유럽 법령 MCP, 141점)와 법률 환각 사례 DB(86점)로 맥락을 대신했다. 경제지는 한국경제 2건(로앤컴퍼니 534만 건 판례, 법제처 AI 법령비서)을 붙였고, 법제처 MCP 개방 자체를 다룬 한국경제 기사는 검색에서 나오지 않아 보도자료(korea.kr)와 공식 릴리스 페이지로 확인했다. 별표·별지서식 제외는 법제처 보도자료 기준이다. 도구 수는 유료 매체가 25개로 적은 곳도 있으나, 스크랩 실측(tools/list)과 공식 릴리스 페이지의 24개를 따랐다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (1)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">법제처 법령 MCP — 국가법령정보센터를 MCP로 열다</div><div class="ref-hook">2026-11-30 개방, 커넥터 주소 https://www.law.go.kr/lawmcp 하나(로그인·인증키 없음). v1.0.0(2026-11-26) 도구 24개, 직접 호출 실측 initialize 200 · tools/list 24개. verify_citations로 &#x27;90일 vs 3개월&#x27; 불일치 재현. 별표·별지서식은 마크다운 변환 한계로 제외, 대국민 AI 법령검색은 2027년 7월 예정.</div><div class="ref-links"><a href="https://www.threads.com/@ai.note.mag/post/Dg6GhmiE7e3" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-14%20%EB%B2%95%EC%A0%9C%EC%B2%98%20%EB%B2%95%EB%A0%B9%20MCP%20-%20AI%20%EB%B2%95%20%EB%8B%B5%EB%B3%80%EC%9D%84%20%EC%9B%90%EB%AC%B8%EA%B3%BC%20%EB%A7%9E%EC%B6%B0%20%EB%B3%B4%EA%B8%B0%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-keytremor-motion" class="section">
+    <div class="grid section-head"><span class="section-index">02</span><h2 class="section-title">맥북은 당신이 친 글자를 느낀다</h2><p class="section-meta">macOS 26.6.2에서 평범한 앱이 가속도계와 자이로스코프를 초당 800번, 권한 창도 표시등도 없이 읽는다. 키를 누르면 본체가 수백분의 1 g 만큼 휘고 비틀리고, 130ms 진동 조각을 residual CNN이 31키 중 하나로 분류한다. 공개판 문자 복원율 87.9%, 최신 업데이트 93.0%.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">keytremor는 Apple Silicon 맥북의 가속도계와 자이로스코프를 초당 800회 읽어 키 입력을 추정하는 오픈소스 프로젝트다. 키를 누르면 본체가 수백분의 1 g 만큼 휘고 비틀리는데, 키마다 섀시 위 위치가 달라 진동 모양이 다르다. 130ms 진동 조각을 residual CNN이 31키 중 하나로 분류하고, 언어모델이 단어로 복원한다. 공개판 기준 가속도계만 쓸 때 첫 추측 38.4%·문자 55.4%, 자이로를 더하면 67.9%·87.9%다. 이후 업데이트로 단어쌍 언어모델과 테스트타임 적응(AdaBN), 6만1천 단어 목록을 붙여 단어 81.8%·문자 93.0%까지 올렸다. 전체 12세션 1만7,458키 중 센서 둘을 함께 기록한 7세션 8,212키가 주 평가셋이고, 학습에 쓰지 않은 세션만 측정하는 leave-one-session-out 방식이다. 참고로 논문들이 흔히 쓰는 무작위 분할이면 94.0%가 나오지만 저자는 이 값을 쓰지 않는다.
+
+출발점은 논문이다. BRUTUS(arXiv:2609.21569)는 9월 공개됐고, Privacy Affairs 보도에 따르면 연구진은 애플에 3월 제보했고 5월에 애플이 재현을 확인했다는 답을 받았다. 그런데 9월 이후 나온 macOS 업데이트의 보안 노트에도 이 건에 대한 수정 크레딧이 없다. HN에서는 473점을 받았고 GeekNews도 12월 15일 이 프로젝트를 소개했다. The Register는 keytremor의 센서 리더를 macOS 27.0.1에서 직접 돌려, 관리자 계정에서 sudo 없이 센서가 권한 창 없이 열리는 것을 확인했다.
+
+핵심은 정확도보다 접근 권한이다. macOS 26.6.2에서 평범한 앱·스크립트·패키지가 모션 센서를 800Hz로 읽고, 개인정보 보호 설정 화면에도 아무것도 뜨지 않는다. 키 입력 시각은 HIDIdleTime 카운터로 권한 없이 얻고, 실측 99.7%가 키보드 시각과 3ms 이내였다. 이건 새 발견이 아니다 — 2012년 HotMobile 논문은 스마트폰 가속도계로 6자 비밀번호를 중앙값 4.5회 시도에 추출했고, 자이로 쪽이 가속도계보다 정확했다고 적었다. 다만 제한은 쉽다. iOS는 앱이 모션 센서를 약 100Hz까지만 읽게 하고, Android 12는 200Hz를 넘으면 권한을 묻는다. Privacy Affairs에 따르면 BRUTUS 팀 실험에서 100Hz로 자르면 top-5 비밀번호 비중이 96%에서 8%로, 50Hz에서는 0으로 떨어졌다. 저자도 실전 무기화보다 개념 증명에 가깝다고 말한다 — 같은 사람·같은 노트북의 라벨링된 타이핑으로 학습해야 하기 때문이다. &#x27;공격자는 그렇게 하지 않을 것&#x27;이라면서도, 학습 요건은 장벽이지 방어가 아니라고 적었다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.ycombinator.com/item?id=50896804" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>MacBooks can feel what you type: read keystrokes from the built-in motion sensor</b><span>HN 473점(2026-12-14). keytremor 저장소가 올라온 스레드. 키를 누를 때 섀시가 수백분의 1 g 만큼 휘는 것을 모션 센서로 읽는다는 프로젝트 소개와 함께, &#x27;권한 없이 800Hz를 읽을 수 있다&#x27;는 점이 화제가 됐다.</span></a><small class="rdate">2026-12-14</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=39020" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>MacBook은 타이핑을 감지할 수 있다: 내장 모션 센서로 키 입력 읽어내기</b><span>GeekNews(2026-12-15). macOS 26.6.2에서 일반 앱이 별도 권한·알림 없이 IMU를 초당 800회 읽는다는 점, 가속도계만 38.4%→자이로 함께 67.9%, 문자 복원율 87.9%, 모션 센서만으로 입력 시점을 추론하면 39.1%를 기록했다고 정리. MacBook Air M5 한 대·한 사람 실험이라는 한계도 명시.</span></a><small class="rdate">2026-12-15</small></li><li><span class="t">R03</span><a class="rlink" href="https://www.theregister.com/security/2026/12/15/macbook-jiggles-caught-on-sensors-let-researchers-log-keystrokes/5316780" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>MacBook jiggles caught on sensors let researchers log keystrokes (The Register)</b><span>2026-12-15. keytremor는 BRUTUS의 독립 구현이며 BRUTUS는 코드를 공개하지 않았다고 정리. 저자 인터뷰: 87.9%는 언어모델 보정 후 학습에 없던 세션 기준이고 키 입력 시각을 함께 알아야 한다. macOS 26.6.2에서 앱·스크립트·패키지가 800회/초로 읽고 권한 창도 Privacy &amp; Security 표시도 없다. iOS 27.3도 같다고 주장. 방어 모듈(센서 열람 프로세스 목록, 햅틱 교란)은 아직 미검증.</span></a><small class="rdate">2026-12-15</small></li><li><span class="t">R04</span><a class="rlink" href="https://www.privacyaffairs.com/macbook-motion-sensor-keystrokes/" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>MacBook Motion Sensor Leaks What You Type: Code Now Public (Privacy Affairs)</b><span>2026-12-14. BRUTUS 연구진이 2026-03 애플에 제보, 5월 애플이 재현 확인. 9월 논문 공개 이후 macOS 27·26.7 업데이트 보안 노트에 수정 크레딧 없음. 8~10자 비밀번호에서 BRUTUS 문자 94.0%·top-5 86.7%. iOS는 약 100Hz 제한, Android 12는 200Hz 초과 시 권한 요청, 100Hz로 자르면 top-5가 96%→8%, 50Hz면 0.</span></a><small class="rdate">2026-12-14</small></li><li><span class="t">R05</span><a class="rlink" href="https://arxiv.org/abs/2609.21569" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>Et Tu, MacBook? Unprivileged Keystroke Inference and Context Profiling via the Built-in IMU Side Channel (arXiv:2609.21569)</b><span>2026-09-18 공개된 선행 논문. 초록 기준 비루트 접근 경로(IOKit 드라이버)와 HIDIdleTime·CGEventSource 두 메타데이터 인터페이스를 쓰는 BRUTUS를 제시. 키 정체·책상 표면·타이핑한 사람까지 세 축을 추론하며, 문자 단위 정확도 89.1~97.5%. 코드는 비공개여서 keytremor가 독립 구현.</span></a><small class="rdate">2026-09-18</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hotmobile.org/2012/papers/HotMobile12-final42.pdf" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>Password Inference using Accelerometers on Smartphones (HotMobile 2012)</b><span>2012년 논문. 스마트폰 가속도계는 별도 권한 없이 읽히는 사이드 채널이라는 점을 14년 전에 이미 보였다. 6자 비밀번호를 중앙값 4.5회 시도로 추출, 99개 중 59개를 맞췄다고 보고. &#x27;마이크·카메라처럼 가속도계도 제한해야 한다&#x27;는 결론.</span></a><small class="rdate"></small></li><li><span class="t">R07</span><a class="rlink" href="https://news.hada.io/topic?id=38337" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>macOS 27.3의 새로운 &#x27;손쉬운 사용&#x27; 권한 경고는 지나치게 과도함</b><span>GeekNews(2026-12-04). Apple이 키보드 입력 감시 권한(System &amp; App Protection Override, 9번 클릭)은 더 조이는 반면, 모션 센서는 어떤 권한 목록에도 없다는 대비를 보여 준다. 이 권한으로도 암호 입력란 키 이벤트는 감시할 수 없다고 정리.</span></a><small class="rdate">2026-12-04</small></li></ul><p class="research-note">ℹ️ 이번 호에서 찾지 못한 소스: 한국 경제지(한국경제 등)의 keytremor 직접 보도는 검색에서 확인되지 않았다(없음). 해외 매체(The Register·Privacy Affairs·Digital Trends)와 GeekNews·Hacker News, 논문으로만 교차 확인했다. GeekNews 본문은 직접 접근이 403으로 막혀 검색 결과 요약과 리더 프록시 경유 본문으로 확인했고 게시 시각은 2026-12-15이다. HN 점수는 Firebase API 실측 473점.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (1)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">맥북 모션 센서로 키 입력을 읽는다 — keytremor</div><div class="ref-hook">저장소 ds-kimi/keytremor · MIT · stars 572 · forks 49 · 2026-12-14 생성. 7세션 8,212키 기준 가속도계만 38.4%/55.4%, 가속도+자이로 67.9%/87.9%(무작위 3.2%). 12-15·12-16 업데이트로 단어쌍 LM＋AdaBN 93.0%. 64키 한 줄 디코딩 약 125ms(M5). HIDIdleTime으로 입력 시각 99.7% 검출(3ms 이내).</div><div class="ref-links"><a href="https://www.threads.com/@happymagon/post/DhAG38cEtkP" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-16%20%EB%A7%A5%EB%B6%81%20%EB%AA%A8%EC%85%98%EC%84%BC%EC%84%9C%EB%A1%9C%20%ED%82%A4%20%EC%9E%85%EB%A0%A5%20%EC%9D%BD%EA%B8%B0%20keytremor%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+<section id="topic-desk-notes-free" class="section">
+    <div class="grid section-head"><span class="section-index">03</span><h2 class="section-title">월가 데스크 노트가 로그인 없이 열려 있다</h2><p class="section-meta">Tickmill 블로그에 골드만삭스 PB 포지셔닝, BofA Flow Show, Citadel·JP모간·크레딧아그리콜 노트가 HTML 전문으로 올라온다. 쿠키 없는 curl로 예시 7건 모두 200. 다만 &#x27;Institutional Insights 섹션&#x27;은 실제 섹션이 아니라 제목 앞 prefix이고, 작성자별 페이지네이션도 시리즈 전용 RSS도 없다.</p></div>
+    <div class="research"><div class="research-inner"><div class="research-head"><span class="dot">🔎</span> 최신 리서치 — 지금 세계는</div><p class="research-narrative">Tickmill은 글로벌 FX 브로커고, 그 블로그의 Institutional Insights 시리즈는 골드만삭스 PB 포지셔닝, BofA Flow Show, Citadel, JP모간, 크레딧아그리콜 노트를 HTML 전문으로 올린다. 스크랩이 예시로 든 7건은 쿠키 없는 curl로 모두 200이 나왔고 게시일도 맞았다. 12/11 BofA Flow Show(마이클 하트넷 &#x27;Off Cloud 9&#x27;), 12/10 JP모간 CPI 시나리오(골드만 +0.16% vs JP모간 +0.26% 비교 표), 11/30 골드만 &#x27;The Global Government Puts&#x27;($285B 시스템 매물과 한국 반도체 항목) 같은 것들이다. 작성자는 Patrick Munnelly다.
+
+스크랩이 바로잡은 것도 있다. &#x27;Institutional Insights 섹션&#x27;은 실제 섹션이 아니라 기사 제목 앞 prefix고(카테고리 URL은 404, 태그 URL은 기사 0건), 작성자 페이지에는 시리즈 필터나 페이지네이션이 없으며, RSS는 블로그 전체 최신 10건만 싣는다. 기사 하단에는 &#x27;not investment advice&#x27; 면책이 붙고 Tickmill은 CFD 브로커다. 즉 시장 정보가 정말 열린 게 아니라, 브로커가 트레이더 유치용으로 원문 요약을 뿌리는 경로이고, 수치를 시스템에 넣기 전에 1차 자료와 대조가 필요하다.
+
+같은 흐름은 여러 번 나왔다. HN에서 397점을 받은 &#x27;블룸버그 터미널 약사&#x27;는 그 가격표가 왜 안 무너졌는지를 설명하고, 2021년 1422점을 받은 Gamestonk(현 OpenBB)은 개인이 터미널을 대신 만들기 시작한 사건이었다. GeekNews에는 ooooo.law(블룸버그 월 250~300만원, 한국에서 결제하는 곳 100여 곳)와 Gloomberb, SIGNUM HQ(유료 50~99달러 지표를 공개 데이터로 다시 계산)가 올라왔다. 국내 사정은 한국경제가 짚었다 — 국내 증권사 해외 담당은 10명 안팎, 해외 리포트는 연 400~500건에 종목 150~160개로 보유 종목의 1% 수준이고, 한국투자증권은 골드만삭스·스티펠 리포트를 제휴로 들여왔지만 VIP 고객 제한이 붙는다. JP모간 퀀트는 AI로 정보 비대칭이 줄면서 개인 포트폴리오의 매그니피센트7 비중이 10%에서 1%대로 떨어졌다고 했다.</p><ul class="links"><li><span class="t">R01</span><a class="rlink" href="https://news.hada.io/topic?id=30200" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Show GN: ooooo.law — 모두을 위한 블룸버그 터미널</b><span>GeekNews(2026-06-05). 블룸버그 터미널이 월 250~300만원이고 한국에서 결제하는 곳은 증권사·자산운용사 등 100여 곳이며, 정작 필요한 개인 투자자는 손도 못 댄다는 문제의식에서 출발. 금융 데이터 리스크 정책 때문에 결제 가맹 심사가 막힌 이야기까지.</span></a><small class="rdate">2026-06-05</small></li><li><span class="t">R02</span><a class="rlink" href="https://news.hada.io/topic?id=32478" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Gloomberb: 키보드 중심 오픈소스 금융 터미널</b><span>GeekNews(2026-08-14). 시세·차트·재무·공시·옵션·애널리스트 평가·매크로 일정·수익률 곡선까지 한 화면에 넣은 오픈소스 금융 터미널. TUI와 데스크톱 앱, 단축 명령(DES AAPL, TOP) 중심 탐색.</span></a><small class="rdate">2026-08-14</small></li><li><span class="t">R03</span><a class="rlink" href="https://news.hada.io/topic?id=34205" target="_blank" rel="noopener"><span class="src-tag src-tag-newshada">GEEKNEWS</span><b>Show GN: SIGNUM HQ - 미국 주식 옵션·장외거래(FINRA) 지표를 공개 데이터로 계산해 보여주는 무료 앱</b><span>GeekNews(2026-09-24). 보통 월 50~99달러 유료 단말에 들어 있는 지표를 원천 공개 데이터(FINRA Reg SHO 일일 파일, OCC 미결제약정, SEC 공시)로 직접 계산해 무료로 보여 준다. 유료 데이터의 원본이 공개 API에 있었다는 발견.</span></a><small class="rdate">2026-09-24</small></li><li><span class="t">R04</span><a class="rlink" href="https://news.ycombinator.com/item?id=49909583" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>A brief history of the Bloomberg terminal</b><span>HN 397점(2026-09-30). IEEE Spectrum의 블룸버그 터미널 약사. 유료 단말이 어떻게 업계 표준이 됐는지, 그 가격표가 왜 오래 버텼는지를 다룬 글.</span></a><small class="rdate">2026-09-30</small></li><li><span class="t">R05</span><a class="rlink" href="https://news.ycombinator.com/item?id=26258773" target="_blank" rel="noopener"><span class="src-tag src-tag-hackernews">HACKER NEWS</span><b>Show HN: Can&#x27;t afford Bloomberg Terminal? No prob, I built the next best thing</b><span>HN 1422점(2021-02-25). 오늘의 OpenBB가 된 Gamestonk Terminal의 첫 공개. 개인이 무료 데이터를 모아 터미널을 대신 만들 수 있다는 걸 대중화한 사건.</span></a><small class="rdate">2021-02-25</small></li><li><span class="t">R06</span><a class="rlink" href="https://www.hankyung.com/article/2025100350351" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>남아공·이스라엘 주식도 산다…고수익 좇아 전세계 훑는 서학개미</b><span>한국경제(2025-10-03). 국내 증권사 해외 담당 인원은 10명 안팎, 해외 리포트는 연 400~500건·종목 150~160개로 보유 종목의 1% 수준. 한국투자증권은 골드만삭스·스티펠, 삼성증권은 모건스탠리·스트래티거스와 제휴했지만 VIP 고객 제한이 한계.</span></a><small class="rdate">2025-10-03</small></li><li><span class="t">R07</span><a class="rlink" href="https://www.hankyung.com/article/2025101983661" target="_blank" rel="noopener"><span class="src-tag src-tag-korean_economic_news">경제</span><b>AI가 허물어버린 정보 비대칭…글로벌 스마트 개미 늘었다</b><span>한국경제(2025-10-19). JP모간 퀀트에 따르면 개인 포트폴리오의 매그니피센트7 비중이 작년 여름 10%에서 올해 6월 1%대로 급감. AI로 방대한 정보를 싸게 접하게 되면서 개인이 저평가 종목으로 분산하기 시작했다는 진단.</span></a><small class="rdate">2025-10-19</small></li><li><span class="t">R08</span><a class="rlink" href="https://www.tickmill.com/blog/experts/patrick-munnelly" target="_blank" rel="noopener"><span class="src-tag src-tag-web">WEB</span><b>Patrick Munnelly — Tickmill Blog 작성자 페이지</b><span>Institutional Insights 시리즈를 올리는 작성자 페이지(200 확인). 최신 글만 나열하고 시리즈 필터·페이지네이션이 없다. 기사 본문은 표·불릿이 있는 풀텍스트 HTML이고 하단에 not investment advice 면책이 붙는다.</span></a><small class="rdate"></small></li></ul><p class="research-note">ℹ️ 이번 호에서 찾지 못한 소스: Tickmill의 Institutional Insights를 직접 다룬 GeekNews·Hacker News 글이나 한국 경제지 보도는 검색에서 없었다(없음). 대신 같은 현상(유료 기관 데이터·터미널의 무료 우회)을 다룬 GeekNews 3건과 HN 2건, 한국경제 리포트 접근 기사 2건을 붙였다. Tickmill 작성자 페이지(tickmill.com/blog/experts/patrick-munnelly)는 200 확인. 예시 7건의 200 확인은 스크랩의 실측을 그대로 따랐고 이번 호에서 재실측하지는 않았다.</p></div></div>
+    <div class="refs"><div class="refs-head">참고 원문 (1)</div><div class="ref-row"><span class="no">01</span><div class="ref-body"><div class="ref-title">Tickmill Institutional Insights — 월가 유료 데스크 노트가 무료로 풀리는 곳</div><div class="ref-hook">예시 7건 전부 쿠키 없는 curl 200·게시일 일치, 작성자 Patrick Munnelly. 실측 반박 4건: 섹션 아님(제목 prefix)·작성자 페이지 필터/페이지네이션 없음·RSS는 블로그 전체 최신 10건·글자 전문 확인됨. 각 기사 하단 &#x27;not investment advice&#x27; 면책.</div><div class="ref-links"><a href="https://www.threads.com/@holasuji/post/Dg6wfedE7aa" target="_blank" rel="noopener">원문 ↗</a><a href="obsidian://open?vault=jarvis-vault&amp;file=News-Links%2F2026-12-15%20Tickmill%20Institutional%20Insights%20%EC%9B%94%EA%B0%80%20%EB%8D%B0%EC%8A%A4%ED%81%AC%20%EB%85%B8%ED%8A%B8%20%EB%AC%B4%EB%A3%8C%20%EA%B3%B5%EA%B0%9C%2FREADME.md">옵시디언 📓</a></div></div></div></div>
+  </section>
+
+  <footer class="foot"><span>2026-12-20</span><span>Automatically generated · Threads Weekly (Sample Issue)</span></footer>
+</div>
+<script>
+(function () {
+  var KEY = 'threads-weekly-theme';
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.theme-switch button');
+  function apply(mode) {
+    if (mode === 'light' || mode === 'dark') { root.setAttribute('data-theme', mode); }
+    else { root.removeAttribute('data-theme'); mode = 'system'; }
+    buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.themeChoice === mode); });
+  }
+  var saved = localStorage.getItem(KEY) || 'system';
+  apply(saved);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.dataset.themeChoice;
+      localStorage.setItem(KEY, mode);
+      apply(mode);
+    });
+  });
+})();
+</script>
+</body>
+</html>
